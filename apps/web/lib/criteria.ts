@@ -5,6 +5,17 @@ export { DIFFICULTY_LABELS };
 export const KIND_OPTIONS = ISSUE_KINDS.map((k) => k.kind);
 export const STAR_STEPS = [0, 10, 100, 1000, 10000] as const;
 export const SORTS = ["newest", "score"] as const;
+/** Option lists for the filter controls. Passed to client components as props, so they never import the db package. */
+export interface FilterOptions {
+  kinds: readonly string[];
+  difficultyLabels: Record<number, string>;
+  starSteps: readonly number[];
+}
+export const FILTER_OPTIONS: FilterOptions = {
+  kinds: KIND_OPTIONS,
+  difficultyLabels: DIFFICULTY_LABELS,
+  starSteps: STAR_STEPS,
+};
 export type Sort = (typeof SORTS)[number];
 
 export const EMPTY_CRITERIA: FilterCriteria = {

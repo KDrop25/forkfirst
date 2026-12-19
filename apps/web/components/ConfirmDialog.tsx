@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
+import { trapFocus } from "./focus-trap";
 
 /**
  * Confirmation for a destructive action. It uses the native modal dialog, so focus stays inside it,
@@ -37,6 +38,7 @@ export function ConfirmDialog({
         ref={ref}
         aria-labelledby={titleId}
         aria-describedby={descId}
+        onKeyDown={trapFocus}
         className="w-[min(92vw,420px)] rounded-lg border border-line bg-raised p-0 text-ink shadow-lg backdrop:bg-black/40"
       >
         <form action={action} className="flex flex-col gap-4 p-6">

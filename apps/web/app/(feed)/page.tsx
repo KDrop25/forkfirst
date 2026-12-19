@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/Button";
+import { FilterSheet } from "@/components/FilterSheet";
 import { FilterSidebar } from "@/components/FilterSidebar";
 import { IssueRow } from "@/components/IssueRow";
-import { criteriaFromParams, criteriaToQuery } from "@/lib/criteria";
+import { criteriaFromParams, criteriaToQuery, FILTER_OPTIONS } from "@/lib/criteria";
 import { appDb } from "@/lib/db";
 import { countActiveIssues, queryFeed } from "@/lib/feed";
 import { currentUserId } from "@/lib/session";
@@ -22,6 +23,13 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     currentUserId(),
   ]);
   const query = criteriaToQuery(criteria, sort);
+  const activeCount =
+    criteria.languages.length +
+    criteria.frameworks.length +
+    criteria.kinds.length +
+    criteria.difficulties.length +
+    (criteria.minStars > 0 ? 1 : 0) +
+    (criteria.minScore > 0 ? 1 : 0);
   const alertHref = userId
     ? `/settings/filters/new${query ? `?${query}` : ""}`
     : `/sign-in?callbackUrl=${encodeURIComponent(`/settings/filters/new${query ? `?${query}` : ""}`)}`;
@@ -41,14 +49,15 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
       </header>
 
       <div className="flex flex-wrap items-center gap-3 lg:hidden">
+        <FilterSheet criteria={criteria} sort={sort} options={FILTER_OPTIONS} activeCount={activeCount} />
         <ButtonLink href={alertHref} variant="secondary">
           Save as alert
         </ButtonLink>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside aria-label="Filters" className="lg:sticky lg:top-20 lg:self-start">
-          <FilterSidebar criteria={criteria} sort={sort} />
+        <aside aria-label="Filters" className="hidden lg:sticky lg:top-20 lg:block lg:self-start">
+          <FilterSidebar criteria={criteria} sort={sort} options={FILTER_OPTIONS} />
           <div className="mt-6 hidden lg:block">
             <ButtonLink href={alertHref} variant="secondary">
               Save as alert

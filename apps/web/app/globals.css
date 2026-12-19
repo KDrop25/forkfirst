@@ -98,6 +98,34 @@
   }
 }
 
+/* Mobile filter sheet: slides up 300ms; under reduced motion the global rule keeps only the opacity fade. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ff-sheet[open] {
+  animation: sheet-in 300ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-sheet[open] {
+    animation-name: sheet-fade;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

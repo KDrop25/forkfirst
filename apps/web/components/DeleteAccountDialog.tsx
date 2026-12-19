@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { trapFocus } from "./focus-trap";
 
 /**
  * Account deletion behind a modal dialog. The submit button stays disabled until the word DELETE is typed.
@@ -35,6 +36,7 @@ export function DeleteAccountDialog({ action }: { action: (formData: FormData) =
         ref={ref}
         aria-labelledby={titleId}
         aria-describedby={descId}
+        onKeyDown={trapFocus}
         onClose={() => {
           setTyped("");
           triggerRef.current?.focus();
