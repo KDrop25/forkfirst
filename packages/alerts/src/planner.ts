@@ -33,7 +33,10 @@ export interface PlanInput {
   /** Keys `${issueId}:${userId}:${kind}` that were already stored. */
   alreadySent: Set<string>;
   now: Date;
+  /** Default cap for every issue. */
   cap: number;
+  /** Optional per-issue cap, for example the repo's own setting. Falls back to `cap`. */
+  issueCaps?: ReadonlyMap<number, number>;
 }
 
 export interface PlannedAlert {
@@ -105,7 +108,8 @@ export function planAlerts(input: PlanInput): PlannedAlert[] {
 
   const planned: PlannedAlert[] = [];
   for (const [issueId, candidates] of byIssue) {
-    const chosen = selectWithCap(candidates, input.cap, input.sentPerIssue.get(issueId) ?? 0);
+    const cap = input.issueCaps?.get(issueId) ?? input.cap;
+    const chosen = selectWithCap(candidates, cap, input.sentPerIssue.get(issueId) ?? 0);
     for (const c of chosen) {
       planned.push({
         issueId,

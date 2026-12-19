@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import type { PushSubscriptionKeys, PushTransport, SendResult } from "./types.js";
 
 /** Web push transport using VAPID. The subject must be a real contact URI, not localhost. */

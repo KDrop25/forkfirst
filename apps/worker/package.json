@@ -20,6 +20,7 @@
     "@forkfirst/alerts": "workspace:*",
     "@forkfirst/db": "workspace:*",
     "@forkfirst/github": "workspace:*",
+    "@forkfirst/github-app": "workspace:*",
     "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.2.0"

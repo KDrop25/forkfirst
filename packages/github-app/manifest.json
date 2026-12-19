@@ -1,0 +1,16 @@
+{
+  "name": "ForkFirst Maintainers",
+  "description": "Read-only. Receives issue and label events so ForkFirst can keep its listings current. Never comments, labels or writes to GitHub.",
+  "url": "https://YOUR-SITE-DOMAIN",
+  "hook_attributes": {
+    "url": "https://YOUR-SITE-DOMAIN/api/github/webhook",
+    "active": true
+  },
+  "redirect_url": "https://YOUR-SITE-DOMAIN/maintainers",
+  "public": true,
+  "default_permissions": {
+    "issues": "read",
+    "metadata": "read"
+  },
+  "default_events": ["issues", "label"]
+}

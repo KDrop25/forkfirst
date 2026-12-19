@@ -39,6 +39,12 @@ export const repos = pgTable(
     /** False for archived repos, forks and repos without a licence. Their issues are not stored. */
     eligible: boolean("eligible").notNull().default(false),
     optedOut: boolean("opted_out").notNull().default(false),
+    /** Set by the maintainer dashboard. True stops new alerts for every issue in this repo. */
+    alertsPaused: boolean("alerts_paused").notNull().default(false),
+    /** Most alerts one issue in this repo may produce across all users, 1 to 25. Set by the maintainer. */
+    alertCap: smallint("alert_cap").notNull().default(25),
+    /** GitHub App installation that sent events for this repo. Null when the app is not installed. */
+    appInstallationId: bigint("app_installation_id", { mode: "number" }),
     enrichedAt: timestamp("enriched_at", { withTimezone: true }),
     /** 0 to 100, see the quality score in apps/worker. Null until the first computation. */
     qualityScore: real("quality_score"),
@@ -87,6 +93,8 @@ export const issues = pgTable(
     lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
     score: real("score").notNull().default(0),
     sentCount: integer("sent_count").notNull().default(0),
+    /** Set by the repo maintainer in the dashboard. Shown as a badge on the issue page. */
+    mentorAvailable: boolean("mentor_available").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

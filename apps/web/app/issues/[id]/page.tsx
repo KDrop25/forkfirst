@@ -48,6 +48,7 @@ export default async function IssuePage({
       updatedAt: issues.updatedAt,
       createdAt: issues.createdAt,
       active: issues.active,
+      mentorAvailable: issues.mentorAvailable,
       fullName: repos.fullName,
       primaryLanguage: repos.primaryLanguage,
       frameworks: repos.frameworkHints,
@@ -80,7 +81,14 @@ export default async function IssuePage({
           {row.fullName}#{row.number}
         </p>
         <h1 className="text-2xl md:text-3xl">{row.title}</h1>
-        <DifficultyLadder level={row.difficulty} />
+        <div className="flex flex-wrap items-center gap-3">
+          <DifficultyLadder level={row.difficulty} />
+          {row.mentorAvailable ? (
+            <span className="inline-flex min-h-7 items-center rounded-sm border border-success px-2 text-sm font-medium text-success">
+              Mentor available
+            </span>
+          ) : null}
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center gap-3">

@@ -177,6 +177,15 @@ describe("planAlerts", () => {
     expect(plan).toHaveLength(1);
   });
 
+  it("uses a repo's own cap for its issues and the default for the rest", () => {
+    const filters = Array.from({ length: 40 }, (_, i) => filter({ id: i + 1, userId: `u${i}` }));
+    const channels = Array.from({ length: 40 }, (_, i) => channel({ id: i + 100, userId: `u${i}` }));
+    const issues = [issue({ id: 1 }), issue({ id: 2 })];
+    const plan = planAlerts(input({ issues, filters, channels, issueCaps: new Map([[1, 3]]) }));
+    expect(plan.filter((p) => p.issueId === 1)).toHaveLength(3);
+    expect(plan.filter((p) => p.issueId === 2)).toHaveLength(ALERT_CAP_DEFAULT);
+  });
+
   it("defers hourly delivery to the next hour", () => {
     const plan = planAlerts(input({ filters: [filter({ mode: "hourly" })] }));
     expect(plan[0]?.dueAt.toISOString()).toBe("2026-06-10T13:00:00.000Z");

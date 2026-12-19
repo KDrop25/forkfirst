@@ -66,6 +66,7 @@ export async function runMatchJob(opts: MatchJobOptions): Promise<MatchJobResult
       languages: repos.languages,
       frameworks: repos.frameworkHints,
       stars: repos.stars,
+      alertCap: repos.alertCap,
     })
     .from(issues)
     .innerJoin(repos, eq(repos.id, issues.repoId))
@@ -74,6 +75,8 @@ export async function runMatchJob(opts: MatchJobOptions): Promise<MatchJobResult
         eq(issues.active, true),
         eq(repos.optedOut, false),
         eq(repos.eligible, true),
+        // A maintainer who paused alerts for the repo stops every new alert for its issues.
+        eq(repos.alertsPaused, false),
         or(gt(issues.createdAt, since), gt(issues.lastCheckedAt, since)),
       ),
     )
@@ -139,7 +142,18 @@ export async function runMatchJob(opts: MatchJobOptions): Promise<MatchJobResult
     alreadySent.add(`${r.issueId}:${r.userId}:${r.channel}`);
   }
 
-  const planned = planAlerts({ issues: issueViews, filters, channels, sentPerIssue, alreadySent, now, cap });
+  // Each repo sets its own cap (1 to 25). The default applies to any issue without one.
+  const issueCaps = new Map(issueRows.map((r) => [r.id, r.alertCap]));
+  const planned = planAlerts({
+    issues: issueViews,
+    filters,
+    channels,
+    sentPerIssue,
+    alreadySent,
+    now,
+    cap,
+    issueCaps,
+  });
   const dueNow = planned.filter((p) => p.dueAt.getTime() <= now.getTime()).length;
   if (planned.length > 0) {
     await db

@@ -1,0 +1,37 @@
+{
+  "action": "edited",
+  "label": {
+    "id": 12,
+    "name": "kind-docs",
+    "color": "0075ca"
+  },
+  "changes": {
+    "name": {
+      "from": "documentation"
+    }
+  },
+  "repository": {
+    "id": 1001,
+    "node_id": "R_kgDOAAAB7Q",
+    "name": "widgets",
+    "full_name": "acme/widgets",
+    "private": false,
+    "owner": {
+      "login": "acme",
+      "id": 2001,
+      "type": "Organization"
+    },
+    "html_url": "https://github.com/acme/widgets",
+    "fork": false,
+    "archived": false
+  },
+  "installation": {
+    "id": 5001,
+    "node_id": "IN_kwDOAAAB7Q"
+  },
+  "sender": {
+    "login": "maintainer-example",
+    "id": 3001,
+    "type": "User"
+  }
+}
