@@ -35,7 +35,7 @@ export async function AppHeader() {
         <div className="ml-auto flex items-center gap-2 whitespace-nowrap text-sm">
           <ThemeToggle />
           {userId ? (
-            <nav aria-label="Account" className="hidden items-center gap-5 md:flex">
+            <nav aria-label="Signed in" className="hidden items-center gap-5 md:flex">
               {account.map((n) => (
                 <Link key={n.href} href={n.href} className={LINK}>
                   {n.label}

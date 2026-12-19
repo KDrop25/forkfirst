@@ -115,7 +115,7 @@ test.describe("header for a signed-in user", () => {
     await signIn(page, medium.email);
     await page.goto("/for-me");
     await expect(
-      page.getByRole("navigation", { name: "Account" }).getByRole("link", { name: "Saved filters" }),
+      page.getByRole("navigation", { name: "Signed in" }).getByRole("link", { name: "Saved filters" }),
     ).toBeVisible();
     await expect(page.getByText("Menu", { exact: true })).toBeHidden();
   });
