@@ -1,6 +1,7 @@
 export * from "./catalogue.js";
 export * from "./extract.js";
 export * from "./github-history.js";
+export * from "./github-languages.js";
 export * from "./levels.js";
 export * from "./llm.js";
 export * from "./matcher.js";

@@ -55,5 +55,7 @@ export async function signInWithEmail(formData: FormData): Promise<void> {
 }
 
 export async function signInWithGitHub(formData: FormData): Promise<void> {
-  await signIn("github", { redirectTo: safeCallback(formData.get("callbackUrl")) });
+  // Every GitHub sign-in passes the optional language step. It only shows once per account, then forwards.
+  const next = safeCallback(formData.get("callbackUrl"));
+  await signIn("github", { redirectTo: `/sign-in/languages?next=${encodeURIComponent(next)}` });
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "languages_prompted_at" timestamp with time zone;

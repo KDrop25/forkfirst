@@ -103,7 +103,7 @@ export interface GithubHistoryResult {
 
 const MIN_REMAINING = 10;
 
-function headers(token: string): HeadersInit {
+export function githubHeaders(token: string): HeadersInit {
   return {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
@@ -126,7 +126,7 @@ export async function fetchGithubHistory(deps: GithubReadDeps): Promise<GithubHi
       truncated = true;
       return null;
     }
-    const res = await doFetch(url, { method: "GET", headers: headers(deps.token), cache: "no-store" });
+    const res = await doFetch(url, { method: "GET", headers: githubHeaders(deps.token), cache: "no-store" });
     const left = res.headers.get("x-ratelimit-remaining");
     if (left !== null) remaining = Number(left);
     if (res.status === 403 || res.status === 429) {
@@ -187,7 +187,7 @@ export async function fetchGithubLogin(
 ): Promise<string> {
   const res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/user`, {
     method: "GET",
-    headers: headers(token),
+    headers: githubHeaders(token),
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`GitHub user lookup failed with status ${res.status}`);

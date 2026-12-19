@@ -212,6 +212,8 @@ export const users = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     /** Set when the user confirmed they are 18 or over. Needed before a resume can be uploaded. */
     ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }),
+    /** Set once the optional language step after the first GitHub sign-in is answered, saved or skipped. */
+    languagesPromptedAt: timestamp("languages_prompted_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("users_email_key").on(t.email)],
 );
