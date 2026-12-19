@@ -34,5 +34,14 @@ export {
   revokeConnectedApp,
   type TokenResponse,
 } from "./oauth-store.js";
-export { CALLS_PER_MINUTE, SlidingWindowLimiter } from "./ratelimit.js";
+export {
+  CALLS_PER_MINUTE,
+  createValkeyRateLimiter,
+  type LimitResult,
+  RateLimiter,
+  SlidingWindowLimiter,
+  ValkeyWindowLimiter,
+  valkeyWindowCounter,
+  type WindowCounter,
+} from "./ratelimit.js";
 export { SAVED_FILTER_LIMIT } from "./tools.js";

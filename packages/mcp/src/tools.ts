@@ -24,7 +24,7 @@ import {
 } from "./issues.js";
 import type { McpScope } from "./oauth.js";
 import type { Caller } from "./oauth-store.js";
-import type { SlidingWindowLimiter } from "./ratelimit.js";
+import type { RateLimiter } from "./ratelimit.js";
 
 /** Saved filters one user may keep. */
 export const SAVED_FILTER_LIMIT = 20;
@@ -36,7 +36,7 @@ export interface McpDeps {
   db: Db;
   keys: SealKeys;
   catalogue: Catalogue;
-  limiter: SlidingWindowLimiter;
+  limiter: RateLimiter;
   siteUrl: string;
   now?: () => Date;
 }
@@ -155,7 +155,7 @@ export function buildMcpServer(deps: McpDeps, caller: Caller): McpServer {
             `This tool needs the ${missing.join(", ")} permission. Reconnect the app and approve it.`,
           );
         }
-        const hit = deps.limiter.hit(caller.userId);
+        const hit = await deps.limiter.hit(caller.userId);
         if (!hit.allowed) {
           return fail("rate_limited", `Too many calls. Wait ${hit.retryAfterSeconds} seconds and try again.`);
         }

@@ -9,7 +9,7 @@ import {
 } from "@modelcontextprotocol/server";
 import { type McpUrls, OAuthFailure } from "./oauth.js";
 import { type Caller, verifyAccessToken } from "./oauth-store.js";
-import type { SlidingWindowLimiter } from "./ratelimit.js";
+import type { RateLimiter } from "./ratelimit.js";
 import { buildMcpServer } from "./tools.js";
 
 export const MCP_MAX_BODY_BYTES = 256 * 1024;
@@ -18,7 +18,7 @@ export interface McpHttpDeps {
   db: Db;
   keys: SealKeys;
   catalogue: Catalogue;
-  limiter: SlidingWindowLimiter;
+  limiter: RateLimiter;
   urls: McpUrls;
   now?: () => Date;
 }
