@@ -14,14 +14,17 @@ export async function POST(req: Request): Promise<Response> {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
   if (!token || !secret) return new Response("not configured", { status: 404 });
 
-  const bot = new Bot(token);
+  // TELEGRAM_API_ROOT is set only by tests, to point the bot at a local fake of the Bot API.
+  const apiRoot = process.env.TELEGRAM_API_ROOT || undefined;
+  const bot = new Bot(token, apiRoot ? { client: { apiRoot } } : undefined);
   bot.command("start", async (ctx) => {
     const code = (ctx.match ?? "").trim();
     const now = new Date();
-    const [row] = code
+    // Claim the code in one statement. Two deliveries of the same code cannot both succeed.
+    const [claimed] = code
       ? await appDb()
-          .select()
-          .from(telegramLinkCodes)
+          .update(telegramLinkCodes)
+          .set({ usedAt: now })
           .where(
             and(
               eq(telegramLinkCodes.code, code),
@@ -29,8 +32,9 @@ export async function POST(req: Request): Promise<Response> {
               gt(telegramLinkCodes.expiresAt, now),
             ),
           )
+          .returning({ userId: telegramLinkCodes.userId })
       : [];
-    if (!row) {
+    if (!claimed) {
       await ctx.reply("That code is invalid or has expired. Create a new one on the ForkFirst Alerts page.");
       return;
     }
@@ -38,12 +42,11 @@ export async function POST(req: Request): Promise<Response> {
     const name = ctx.from?.username ?? ctx.from?.first_name ?? "Telegram";
     await appDb()
       .insert(alertChannels)
-      .values({ userId: row.userId, kind: "telegram", address: chatId, meta: { name }, confirmedAt: now })
+      .values({ userId: claimed.userId, kind: "telegram", address: chatId, meta: { name }, confirmedAt: now })
       .onConflictDoUpdate({
         target: [alertChannels.userId, alertChannels.kind, alertChannels.address],
         set: { confirmedAt: now, pausedUntil: null },
       });
-    await appDb().update(telegramLinkCodes).set({ usedAt: now }).where(eq(telegramLinkCodes.code, code));
     await ctx.reply(
       "Connected. You will get ForkFirst alerts here. Send /start again with a new code to link another account.",
     );

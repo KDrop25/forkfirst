@@ -18,6 +18,10 @@ const TEST_ENV = {
   FAKE_OUTBOX_FILE: path.join(__dirname, ".e2e", "outbox.jsonl"),
   VAPID_PUBLIC_KEY: "",
   VAPID_PRIVATE_KEY: "",
+  // Fake Telegram Bot API, started by e2e/alerts-delivery.spec.ts on this port.
+  TELEGRAM_BOT_TOKEN: "123456:e2e-fake-token",
+  TELEGRAM_WEBHOOK_SECRET: "e2e-telegram-webhook-secret",
+  TELEGRAM_API_ROOT: "http://127.0.0.1:3199",
   // Random per run, never written to a file. e2e data is reset on every run, so nothing needs it later.
   SKILL_DATA_KEY: randomBytes(32).toString("base64"),
   SKILL_LLM_ENABLED: "false",
