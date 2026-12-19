@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { themeInitScript } from "@/lib/theme-script";
@@ -36,14 +35,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <Link
+        {/* A plain anchor, not next/link: a native fragment jump moves focus to #content, which the client router would not. */}
+        <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
         >
           Skip to content
-        </Link>
+        </a>
         <AppHeader />
-        <main id="content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-6 lg:px-8">
+        <main
+          id="content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 focus:outline-none md:px-6 lg:px-8"
+        >
           {children}
         </main>
         <AppFooter />
