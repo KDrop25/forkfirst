@@ -25,7 +25,8 @@ Live tests (`pnpm -F @forkfirst/worker test:integration`) need `GITHUB_TOKEN` an
 ## Good places to start
 
 - Label aliases in `packages/db/src/seed.ts`: add a spelling that real repos use.
-- Difficulty and scoring rules in `apps/worker/src/normalize.ts` and `apps/worker/src/score.ts`, with tests next to them.
+- Difficulty weights in `apps/worker/config/difficulty-rules.json`. Each weight is a plain number, and `pnpm -F @forkfirst/worker test` checks the rules against the real-issue fixtures in `apps/worker/src/difficulty/fixtures/issues.json`.
+- Scoring rules in `apps/worker/src/score.ts` and repo quality in `apps/worker/src/quality/score.ts`, with tests next to them.
 - Framework hints in `packages/github/src/repo.ts`.
 
 ## Rules for contributions

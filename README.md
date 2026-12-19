@@ -2,7 +2,7 @@
 
 ForkFirst finds open GitHub issues that people can contribute to, and will alert signed-up users within minutes. It is a free public service by Vyska Technologies. The code is open source under the MIT licence (see [LICENSE](LICENSE)).
 
-This repository currently contains the backend (Phase 1): the database schema, the GitHub poller, the label normaliser, repo enrichment, the re-check job and scoring v1. The web app, alerts and skill profiles come in later phases.
+This repository contains the backend, the web app and the alert pipeline. Matching (Phase 3) adds weekly label discovery, repo quality, difficulty v2 and similar issues. Skill profiles and the maintainer app come in later phases.
 
 ## What the worker does
 
@@ -10,10 +10,14 @@ This repository currently contains the backend (Phase 1): the database schema, t
 | --- | --- | --- |
 | `poll` | every 60 seconds | Searches open, unassigned issues for each configured label, newest first, until it reaches the last time it saw an issue. Stays under the search request ceiling and backs off on 403 or 429. |
 | `recheck` | every 20 minutes | Fetches up to 100 issues per GraphQL call and retires any that are closed, assigned, locked or have an open linked pull request. |
+| `quality` | every 6 hours | Scores up to 100 eligible repos that are new or older than a week, ten per GraphQL call: median time to a maintainer's first reply, the share of recently merged pull requests from first-time contributors, and a recent release. |
+| `gharchive` | weekly | Downloads the last seven hourly GH Archive files (plain HTTP, gunzip only), counts label names on labelled issue events and writes proposals for frequent labels that are not aliases yet. Proposals wait in `/admin/label-aliases` for an admin to accept or reject them. Nothing is enabled automatically. Each run logs a warning for any payload field it expected and did not find. |
 
 Repo enrichment runs inside the poll, cached for 24 hours. Archived repos, forks and repos without a licence are stored as ineligible and their issues are not kept.
 
-Scoring v1 (0 to 100) combines freshness, repo activity in the last 30 days, issue clarity (body length, checklists, code blocks) and crowding (comment count as a proxy). Difficulty v1 (1 to 4) comes from labels and simple keyword rules. No paid AI or external AI APIs are used.
+Scoring v1 (0 to 100) combines freshness, repo activity in the last 30 days, issue clarity (body length, checklists, code blocks) and crowding (comment count as a proxy). Difficulty v2 (1 to 4) is rules only: label kinds, title and body keywords, body length, the number of files and components named, and repo stars. The weights live in `apps/worker/config/difficulty-rules.json` and are tested against real public issues in `apps/worker/src/difficulty/fixtures/issues.json`. No paid AI or external AI APIs are used.
+
+The issue page shows similar open issues, found with Postgres full-text search over the title and excerpt.
 
 The worker never comments on, labels or writes to GitHub. It reads public data with a token you provide.
 
@@ -63,6 +67,7 @@ Every variable is listed in [.env.example](.env.example).
 | `POLL_LABELS` | no | Comma-separated labels to search. Defaults to the nine labels in `apps/worker/src/config.ts`. |
 | `SEARCH_REQUESTS_PER_MINUTE` | no | Search request ceiling, 1 to 25. Default 24. |
 | `LOG_LEVEL` | no | `debug`, `info`, `warn` or `error`. Default `info`. |
+| `ADMIN_EMAILS` | no | Comma-separated emails that may open the admin pages. Empty means nobody. Other visitors get the not-found page. |
 
 Never put a token in a file that is committed. `.env` is in `.gitignore`.
 

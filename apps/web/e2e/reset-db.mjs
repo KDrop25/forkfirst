@@ -1,6 +1,13 @@
 // Resets the end-to-end database: fresh schema, migrations, reference data and a small fixture feed.
 // Runs before the dev server starts, so the first request already finds the tables.
-import { createDb, issues, repos, runMigrations, seedReferenceData } from "@forkfirst/db";
+import {
+  createDb,
+  issues,
+  labelAliasProposals,
+  repos,
+  runMigrations,
+  seedReferenceData,
+} from "@forkfirst/db";
 import { sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -71,6 +78,25 @@ await db.insert(issues).values([
     bodyLength: 0,
     url: "https://github.com/acme/widgets/issues/103",
   },
+  {
+    ...base,
+    githubId: BigInt(5104),
+    number: 104,
+    title: "Dark theme toggle ignores the saved cookie",
+    kinds: ["bug"],
+    difficulty: 2,
+    score: 70,
+    bodyExcerpt: "The toggle shows light after reload even when dark was saved.",
+    bodyLength: 60,
+    url: "https://github.com/acme/widgets/issues/104",
+  },
+]);
+const windowEnd = new Date();
+const windowStart = new Date(windowEnd.getTime() - 7 * 24 * 3600 * 1000);
+await db.insert(labelAliasProposals).values([
+  { label: "needs-help", seenCount: 240, suggestedKind: "help-wanted", windowStart, windowEnd },
+  { label: "area-docs", seenCount: 120, suggestedKind: "docs", windowStart, windowEnd },
+  { label: "wontfix", seenCount: 90, suggestedKind: null, windowStart, windowEnd },
 ]);
 await pool.end();
 console.log("e2e database ready");

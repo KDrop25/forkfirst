@@ -13,6 +13,7 @@ const TEST_ENV = {
   ALERT_LINK_SECRET: "e2e-only-link-secret-0123456789",
   ALERT_FROM_EMAIL: "ForkFirst <alerts@example.test>",
   ALERT_TRANSPORT: "fake",
+  ADMIN_EMAILS: "admin@example.test,admin-visual@example.test",
   FAKE_OUTBOX_FILE: path.join(__dirname, ".e2e", "outbox.jsonl"),
   VAPID_PUBLIC_KEY: "",
   VAPID_PRIVATE_KEY: "",

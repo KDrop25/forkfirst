@@ -85,4 +85,26 @@ test.describe("visual QA", () => {
     }
     await context.close();
   });
+
+  test("admin label review page at three widths in light and dark", async ({ browser }) => {
+    test.setTimeout(600_000);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto("/sign-in");
+    // Its own admin address: the outbox keeps older messages, and a magic link can only be used once.
+    await page.getByLabel("Email", { exact: true }).fill("admin-visual@example.test");
+    await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+    const mail = await waitForMessage(
+      (m) => m.to === "admin-visual@example.test" && m.subject === "Your ForkFirst sign-in link",
+    );
+    await page.goto(mail.text?.match(MAGIC_LINK)?.[1] as string);
+    for (const theme of THEMES) {
+      await context.addCookies([{ name: "ff-theme", value: theme, url: "http://localhost:3100" }]);
+      for (const w of WIDTHS) {
+        await page.goto("/admin/label-aliases");
+        await checkPage(page, "label-aliases", w, theme);
+      }
+    }
+    await context.close();
+  });
 });

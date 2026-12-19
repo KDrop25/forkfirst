@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/Button";
 import { DifficultyLadder } from "@/components/DifficultyLadder";
+import { IssueRow } from "@/components/IssueRow";
 import { RelativeTime } from "@/components/RelativeTime";
 import { appDb } from "@/lib/db";
+import { similarIssues } from "@/lib/similar";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +60,8 @@ export default async function IssuePage({
 
   // Closed, removed and opted-out issues look the same as unknown ones.
   if (!row?.active || row.optedOut) notFound();
+
+  const similar = await similarIssues(appDb(), { id, title: row.title });
 
   const from = typeof sp.from === "string" ? sp.from : "";
   const backHref = from ? `/?${from}` : "/";
@@ -146,6 +150,23 @@ export default async function IssuePage({
             {excerpt || "This issue has no description."}
           </p>
         </div>
+      </section>
+
+      <section aria-labelledby="similar-heading" className="flex flex-col gap-3">
+        <h2 id="similar-heading" className="text-lg">
+          Similar issues
+        </h2>
+        {similar.length > 0 ? (
+          <ul className="border-t border-line">
+            {similar.map((s) => (
+              <li key={s.id}>
+                <IssueRow row={s} returnQuery="" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">No similar open issues right now.</p>
+        )}
       </section>
     </article>
   );
