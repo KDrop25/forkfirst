@@ -14,7 +14,8 @@
       "env": ["DATABASE_URL", "E2E_DATABASE_URL", "GITHUB_TOKEN"]
     },
     "test:integration": {
-      "cache": false
+      "cache": false,
+      "env": ["DATABASE_URL"]
     }
   }
 }

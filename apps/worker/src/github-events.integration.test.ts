@@ -75,6 +75,10 @@ describe.skipIf(!databaseUrl)("GitHub events against Postgres", () => {
       .where(eq(repos.githubId, BigInt(REPO_GITHUB_ID)));
     const oldIds = old.map((r) => r.id);
     if (oldIds.length) {
+      // Alerts reference issues, so they go first. A run that stopped early can leave them behind.
+      await db
+        .delete(alertsSent)
+        .where(sql`issue_id in (select id from issues where ${inArray(issues.repoId, oldIds)})`);
       await db.delete(issues).where(inArray(issues.repoId, oldIds));
       await db.delete(repos).where(inArray(repos.id, oldIds));
     }
@@ -109,6 +113,12 @@ describe.skipIf(!databaseUrl)("GitHub events against Postgres", () => {
     await db.delete(alertChannels).where(eq(alertChannels.userId, USER_ID));
     await db.delete(users).where(eq(users.id, USER_ID));
     await db.delete(issues).where(eq(issues.githubId, BigInt(ISSUE_ID)));
+    await db
+      .delete(alertsSent)
+      .where(
+        sql`issue_id in (select id from issues where repo_id in (select id from repos where github_id = ${REPO_GITHUB_ID}))`,
+      );
+    await db.delete(issues).where(sql`repo_id in (select id from repos where github_id = ${REPO_GITHUB_ID})`);
     await db.delete(repos).where(eq(repos.githubId, BigInt(REPO_GITHUB_ID)));
     if (outDir) rmSync(outDir, { recursive: true, force: true });
     await close?.();
