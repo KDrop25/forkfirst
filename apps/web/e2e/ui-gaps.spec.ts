@@ -82,3 +82,41 @@ test.describe("docs copy buttons", () => {
     expect(clip).toMatch(/^https?:\/\//);
   });
 });
+
+test.describe("header for a signed-in user", () => {
+  // One address per test: a magic link is single-use, and the outbox keeps earlier links for the same address.
+  const small = { email: `header-small-${EMAIL}`, id: `${USER_ID}-hs` };
+  const medium = { email: `header-medium-${EMAIL}`, id: `${USER_ID}-hm` };
+
+  test.beforeAll(() => {
+    dbOp("insertUser", { id: small.id, email: small.email });
+    dbOp("insertUser", { id: medium.id, email: medium.email });
+  });
+  test.afterAll(() => {
+    dbOp("deleteUser", { id: small.id });
+    dbOp("deleteUser", { id: medium.id });
+  });
+
+  test("at 375px the page does not scroll sideways and every link is in the Menu", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await signIn(page, small.email);
+    await page.goto("/for-me");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.getByText("Menu", { exact: true }).click();
+    const menu = page.getByRole("navigation", { name: "Menu" });
+    for (const name of ["Issues", "Maintainers", "Docs", "For me", "Saved filters", "Alerts"]) {
+      await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+  });
+
+  test("at 768px the account links sit in the header and the Menu is hidden", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await signIn(page, medium.email);
+    await page.goto("/for-me");
+    await expect(
+      page.getByRole("navigation", { name: "Account" }).getByRole("link", { name: "Saved filters" }),
+    ).toBeVisible();
+    await expect(page.getByText("Menu", { exact: true })).toBeHidden();
+  });
+});
