@@ -36,6 +36,13 @@
       "when": 1797678557458,
       "tag": "0004_phase5_skill_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797680068223,
+      "tag": "0005_phase6_mcp_oauth",
+      "breakpoints": true
     }
   ]
 }

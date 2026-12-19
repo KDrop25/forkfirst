@@ -1,5 +1,5 @@
-import { type Db, type FilterCriteria, issues, repos } from "@forkfirst/db";
-import { and, count, desc, eq, gte, inArray, lt, or, type SQL, sql } from "drizzle-orm";
+import { type Db, type FilterCriteria, feedConditions, issues, repos } from "@forkfirst/db";
+import { and, count, desc, eq, lt, or } from "drizzle-orm";
 import type { Sort } from "./criteria";
 
 export interface FeedRow {
@@ -26,34 +26,6 @@ export interface FeedPage {
 }
 
 const PAGE_SIZE = 25;
-
-/** Postgres array literal as a text[] parameter. */
-function textArray(values: readonly string[]): SQL {
-  return sql`array[${sql.join(
-    values.map((v) => sql`${v}`),
-    sql`, `,
-  )}]::text[]`;
-}
-
-/** True when any value in a JSON array (case-insensitive) is one of the wanted values. */
-function jsonArrayHas(column: SQL, wanted: readonly string[]): SQL {
-  return sql`exists (select 1 from jsonb_array_elements_text(${column}) as j(v) where lower(j.v) = any(${textArray(wanted)}))`;
-}
-
-export function feedConditions(c: FilterCriteria): SQL[] {
-  const conditions: SQL[] = [eq(issues.active, true), eq(repos.optedOut, false), eq(repos.eligible, true)];
-  if (c.languages.length) {
-    conditions.push(
-      sql`(${jsonArrayHas(sql`${repos.languages}`, c.languages)} or lower(${repos.primaryLanguage}) = any(${textArray(c.languages)}))`,
-    );
-  }
-  if (c.frameworks.length) conditions.push(jsonArrayHas(sql`${repos.frameworkHints}`, c.frameworks));
-  if (c.kinds.length) conditions.push(jsonArrayHas(sql`${issues.kinds}`, c.kinds));
-  if (c.difficulties.length) conditions.push(inArray(issues.difficulty, c.difficulties));
-  if (c.minStars > 0) conditions.push(gte(repos.stars, c.minStars));
-  if (c.minScore > 0) conditions.push(gte(issues.score, c.minScore));
-  return conditions;
-}
 
 /** Cursor = base64url of the last row's sort key and id. Keyset paging keeps the list stable as it grows. */
 export function encodeCursor(sortKey: string | number, id: number): string {

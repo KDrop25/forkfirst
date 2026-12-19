@@ -1,13 +1,9 @@
-import { type FilterCriteria, ISSUE_KINDS } from "@forkfirst/db";
+import { DIFFICULTY_LABELS, type FilterCriteria, ISSUE_KINDS } from "@forkfirst/db";
+
+export { DIFFICULTY_LABELS };
 
 export const KIND_OPTIONS = ISSUE_KINDS.map((k) => k.kind);
 export const STAR_STEPS = [0, 10, 100, 1000, 10000] as const;
-export const DIFFICULTY_LABELS: Record<number, string> = {
-  1: "Starter",
-  2: "Easy",
-  3: "Moderate",
-  4: "Hard",
-};
 export const SORTS = ["newest", "score"] as const;
 export type Sort = (typeof SORTS)[number];
 

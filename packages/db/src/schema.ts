@@ -416,3 +416,76 @@ export const githubSkillCache = pgTable("github_skill_cache", {
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+// ---------------------------------------------------------------------------
+// Phase 6: remote MCP server (OAuth 2.1 with PKCE)
+// ---------------------------------------------------------------------------
+
+/**
+ * An OAuth client. Dynamic Client Registration rows have an opaque id. Client ID Metadata Documents have the
+ * https URL of the document as the id, and their name and redirect URIs are refreshed from it.
+ */
+export const mcpClients = pgTable("mcp_clients", {
+  clientId: text("client_id").primaryKey(),
+  clientName: text("client_name").notNull(),
+  redirectUris: jsonb("redirect_uris").$type<StringList>().notNull(),
+  /** dcr | cimd */
+  source: text("source").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** For cimd rows: when the metadata document was last fetched. */
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }),
+});
+
+/** One connection between a user and a client, with the scopes they approved. Shown on the connected apps page. */
+export const mcpGrants = pgTable(
+  "mcp_grants",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    clientId: text("client_id")
+      .notNull()
+      .references(() => mcpClients.clientId, { onDelete: "cascade" }),
+    scopes: jsonb("scopes").$type<StringList>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [index("mcp_grants_user_idx").on(t.userId)],
+);
+
+/** Single-use authorization codes, stored as SHA-256 hashes. Lifetime is one minute. */
+export const mcpAuthCodes = pgTable("mcp_auth_codes", {
+  codeHash: text("code_hash").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => mcpClients.clientId, { onDelete: "cascade" }),
+  redirectUri: text("redirect_uri").notNull(),
+  codeChallenge: text("code_challenge").notNull(),
+  scopes: jsonb("scopes").$type<StringList>().notNull(),
+  resource: text("resource").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+/** Access and refresh tokens, stored as SHA-256 hashes. A used refresh token is kept so reuse can be detected. */
+export const mcpTokens = pgTable(
+  "mcp_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    grantId: text("grant_id")
+      .notNull()
+      .references(() => mcpGrants.id, { onDelete: "cascade" }),
+    /** access | refresh */
+    kind: text("kind").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("mcp_tokens_grant_idx").on(t.grantId)],
+);
