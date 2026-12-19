@@ -1,5 +1,10 @@
 export { createGitHubClient, type GitHubClient } from "./client.js";
-export { GitHubRateLimitError, isNearlyExhausted, retryAfterFromHeaders } from "./rate-limit.js";
+export {
+  GitHubRateLimitError,
+  isNearlyExhausted,
+  rateLimitFromError,
+  retryAfterFromHeaders,
+} from "./rate-limit.js";
 export {
   buildIssueSearchQuery,
   fullNameFromRepositoryUrl,

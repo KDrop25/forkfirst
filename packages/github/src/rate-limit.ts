@@ -42,3 +42,12 @@ export function isNearlyExhausted(headers: HeaderBag, floor = 5): boolean {
   const remaining = readHeader(headers, "x-ratelimit-remaining");
   return remaining !== undefined && Number(remaining) <= floor;
 }
+
+/** Turns an Octokit RequestError for 403/429 into a GitHubRateLimitError. Other errors return null. */
+export function rateLimitFromError(err: unknown, now: number = Date.now()): GitHubRateLimitError | null {
+  const e = err as { status?: number; response?: { headers?: Record<string, string | undefined> } };
+  if (e.status !== 403 && e.status !== 429) return null;
+  const headers = e.response?.headers ?? {};
+  const limited = e.status === 429 || headers["retry-after"] !== undefined || headers["x-ratelimit-remaining"] === "0";
+  return limited ? new GitHubRateLimitError(e.status, retryAfterFromHeaders(headers, now)) : null;
+}
