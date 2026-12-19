@@ -3,6 +3,7 @@ import { retireReason } from "@forkfirst/github";
 import type { IssueSnapshot, ParsedEvent } from "@forkfirst/github-app";
 import { and, eq, sql } from "drizzle-orm";
 import type { JobContext } from "./context.js";
+import { deriveIssueFields } from "./derive.js";
 import { getRepo } from "./enrich.js";
 import { labelsToKinds } from "./normalize.js";
 import { storeIssue } from "./store.js";
@@ -121,7 +122,13 @@ async function applyLabelEvent(
   const newName = event.action === "edited" ? event.label : null;
 
   const affected = await ctx.db
-    .select({ id: issues.id, labels: issues.labels })
+    .select({
+      id: issues.id,
+      labels: issues.labels,
+      title: issues.title,
+      bodyExcerpt: issues.bodyExcerpt,
+      bodyLength: issues.bodyLength,
+    })
     .from(issues)
     .where(and(eq(issues.repoId, repo.id), sql`${issues.labels} @> ${JSON.stringify([oldName])}::jsonb`));
   if (affected.length === 0) return "skipped-unknown";
@@ -131,9 +138,19 @@ async function applyLabelEvent(
     const names = [
       ...new Set(row.labels.map((n) => (n === oldName ? newName : n)).filter((n): n is string => !!n)),
     ];
+    const kinds = labelsToKinds(names, aliases);
+    // Difficulty and required skills depend on the kinds, so they change with the labels. The stored excerpt is
+    // the only body text we keep, so the keyword rules see the excerpt here, not the full body as at ingest.
+    const derived = deriveIssueFields({
+      kinds,
+      title: row.title,
+      body: row.bodyExcerpt,
+      bodyLength: row.bodyLength,
+      repo,
+    });
     await ctx.db
       .update(issues)
-      .set({ labels: names, kinds: labelsToKinds(names, aliases), lastCheckedAt: now })
+      .set({ labels: names, kinds, ...derived, lastCheckedAt: now })
       .where(eq(issues.id, row.id));
   }
   return "relabelled";
