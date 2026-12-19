@@ -7,6 +7,10 @@ export interface Config {
   pollLabels: string[];
   searchRequestsPerMinute: number;
   logLevel: "debug" | "info" | "warn" | "error";
+  /** Public site URL, used in alert links. Optional: alerts are skipped without it. */
+  siteUrl: string;
+  /** HMAC secret for signed unsubscribe and pause links (at least 16 characters). */
+  alertLinkSecret: string | undefined;
 }
 
 export const DEFAULT_POLL_LABELS = [
@@ -43,6 +47,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     pollLabels: labels,
     searchRequestsPerMinute: perMinute,
     logLevel: LOG_LEVELS.includes(level) ? level : "info",
+    siteUrl: env.SITE_URL ?? "http://localhost:3000",
+    alertLinkSecret: env.ALERT_LINK_SECRET || undefined,
   };
 }
 

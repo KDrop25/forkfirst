@@ -13,6 +13,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@forkfirst/alerts": "workspace:*",
     "@forkfirst/db": "workspace:*",
     "@forkfirst/github": "workspace:*",
     "bullmq": "^6.7.15",

@@ -1,3 +1,4 @@
+import { runMatchJob, transportsFromEnv } from "@forkfirst/alerts";
 import { createDb, runMigrations, seedReferenceData } from "@forkfirst/db";
 import { createGitHubClient } from "@forkfirst/github";
 import { Queue, Worker } from "bullmq";
@@ -10,6 +11,7 @@ import { recheckOnce } from "./recheck.js";
 export const QUEUE_NAME = "forkfirst";
 const POLL_EVERY_MS = 60_000;
 const RECHECK_EVERY_MS = 20 * 60_000;
+const MATCH_EVERY_MS = 60_000;
 
 async function main(): Promise<void> {
   const config = loadConfig();
@@ -30,6 +32,8 @@ async function main(): Promise<void> {
   const queue = new Queue(QUEUE_NAME, { connection });
   await queue.upsertJobScheduler("poll", { every: POLL_EVERY_MS }, { name: "poll" });
   await queue.upsertJobScheduler("recheck", { every: RECHECK_EVERY_MS }, { name: "recheck" });
+  await queue.upsertJobScheduler("match", { every: MATCH_EVERY_MS }, { name: "match" });
+  const transports = transportsFromEnv();
 
   const worker = new Worker(
     QUEUE_NAME,
@@ -41,6 +45,21 @@ async function main(): Promise<void> {
       }
       if (job.name === "recheck") {
         await recheckOnce(ctx);
+        return;
+      }
+      if (job.name === "match") {
+        if (!config.alertLinkSecret) {
+          log.warn("match skipped: ALERT_LINK_SECRET is not set");
+          return;
+        }
+        await runMatchJob({
+          db,
+          transports,
+          siteUrl: config.siteUrl,
+          linkSecret: config.alertLinkSecret,
+          now: new Date(),
+          log: (msg: string, meta?: Record<string, unknown>) => log.info(msg, meta),
+        });
         return;
       }
       throw new Error(`unknown job ${job.name}`);

@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   serial,
   smallint,
@@ -134,7 +135,143 @@ export const alertsSent = pgTable(
       .notNull()
       .references(() => issues.id),
     channel: text("channel").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    filterId: integer("filter_id").references(() => savedFilters.id, { onDelete: "set null" }),
+    /** queued (waiting for a digest or quiet hours to end), sent, or failed. */
+    status: text("status").notNull().default("sent"),
+    dueAt: timestamp("due_at", { withTimezone: true }),
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("alerts_sent_issue_idx").on(t.issueId)],
+  (t) => [
+    index("alerts_sent_issue_idx").on(t.issueId),
+    uniqueIndex("alerts_sent_issue_user_channel_key").on(t.issueId, t.userId, t.channel),
+  ],
 );
+
+// ---------------------------------------------------------------------------
+// Phase 2: accounts (Auth.js tables, default names for @auth/drizzle-adapter)
+// ---------------------------------------------------------------------------
+
+export const users = pgTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    email: text("email").notNull(),
+    emailVerified: timestamp("email_verified", { mode: "date", withTimezone: true }),
+    image: text("image"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set when the user chose to hide their account or a sign-in is blocked. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("users_email_key").on(t.email)],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    provider: text("provider").notNull(),
+    providerAccountId: text("provider_account_id").notNull(),
+    refresh_token: text("refresh_token"),
+    access_token: text("access_token"),
+    expires_at: integer("expires_at"),
+    token_type: text("token_type"),
+    scope: text("scope"),
+    id_token: text("id_token"),
+    session_state: text("session_state"),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.providerAccountId] })],
+);
+
+export const sessions = pgTable("sessions", {
+  sessionToken: text("session_token").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
+});
+
+export const verificationTokens = pgTable(
+  "verification_tokens",
+  {
+    identifier: text("identifier").notNull(),
+    token: text("token").notNull(),
+    expires: timestamp("expires", { mode: "date", withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.identifier, t.token] })],
+);
+
+// ---------------------------------------------------------------------------
+// Phase 2: saved filters, alert channels, Telegram link codes, match state
+// ---------------------------------------------------------------------------
+
+export interface FilterCriteria {
+  languages: string[];
+  frameworks: string[];
+  kinds: string[];
+  difficulties: number[];
+  minStars: number;
+  minScore: number;
+}
+
+export const savedFilters = pgTable(
+  "saved_filters",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    criteria: jsonb("criteria").$type<FilterCriteria>().notNull(),
+    deliveryMode: text("delivery_mode").notNull().default("instant"),
+    /** Hour of day (0-23, user's time zone) for the daily digest. */
+    dailyHour: smallint("daily_hour").notNull().default(9),
+    quietEnabled: boolean("quiet_enabled").notNull().default(false),
+    quietFrom: text("quiet_from").notNull().default("22:00"),
+    quietTo: text("quiet_to").notNull().default("08:00"),
+    timezone: text("timezone").notNull().default("UTC"),
+    channels: jsonb("channels").$type<string[]>().notNull().default([]),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("saved_filters_user_idx").on(t.userId)],
+);
+
+export const alertChannels = pgTable(
+  "alert_channels",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** email | telegram | push */
+    kind: text("kind").notNull(),
+    /** Email address, Telegram chat id or push endpoint. */
+    address: text("address").notNull(),
+    meta: jsonb("meta").$type<Record<string, string>>().notNull().default({}),
+    /** Null until the user confirmed (email link or Telegram code). Only confirmed channels receive alerts. */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    pausedUntil: timestamp("paused_until", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("alert_channels_user_kind_addr_key").on(t.userId, t.kind, t.address)],
+);
+
+export const telegramLinkCodes = pgTable("telegram_link_codes", {
+  code: text("code").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+export const matchState = pgTable("match_state", {
+  key: text("key").primaryKey(),
+  lastRunAt: timestamp("last_run_at", { withTimezone: true }).notNull(),
+});
