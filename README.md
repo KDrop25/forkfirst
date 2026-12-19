@@ -93,11 +93,34 @@ ForkFirst never comments, labels, assigns or writes anything on GitHub. `package
 
 Registering the app is a manual step on GitHub. Use the manifest, replace the `YOUR-SITE-DOMAIN` placeholders with your public domain, and put the app's slug and webhook secret in `.env`.
 
+## Skill profiles
+
+A profile lists your skills and levels (1 Learning, 2 Comfortable, 3 Strong, 4 Expert). Issues are ranked against it on `/for-me`. Only confirmed skills count. A form alone is enough; the other sources are optional.
+
+- **Catalogue**: `packages/skills/data/skills.yml` holds skills with aliases and categories. Quizzes are YAML files in `packages/skills/data/quizzes/`. Both are validated on load, and contributions are welcome by pull request. Quizzes need at least 10 questions per skill.
+- **Sources**: `form`, `github`, `quiz`, `resume`, `mcp`. GitHub and resume suggestions wait for you to confirm them.
+- **GitHub history** (opt-in, needs GitHub sign-in): reads your public repos and merged pull requests to repos you do not own, with your own token, read-only. Levels: one own repo gives 1, 2 to 4 own repos give 2, 5 or more give 3; one or two merged PRs to other projects give 2, three or more give 3. GitHub never suggests level 4. Results are cached for 7 days. Reads stop early when the rate limit runs low, and the page says so.
+- **Quiz**: 12 questions drawn from the bank, once per skill per UTC day. A band (difficulty 1 to 4) is passed at two thirds correct, and the level is the highest band passed in order. Level 4 cannot come from easy questions alone.
+- **Matching**: an issue needs skills (from its repo's languages and frameworks, and its kinds). Matches are issues at or below your best level in one of them; a stretch is one level above.
+- **Privacy**: skill names and levels are encrypted at rest (AES-256-GCM, key in `SKILL_DATA_KEY`; the skill's index is a keyed hash). Export and delete are on `/settings/account`. Deleting removes the account and everything derived from it.
+
+### How resumes are handled
+
+Resume upload is optional and for people 18 or over, who confirm that first.
+
+1. The PDF or DOCX (up to 2 MB) is checked by its first bytes, then read in memory. Nothing is written to disk.
+2. The text is matched against the catalogue, and the response carries only skill slugs, levels and a source. It never carries text or snippets.
+3. The file bytes are zeroed and the text is dropped when the request ends. Resume text is never written to the database, logs, error trackers or backups. `packages/skills/src/store.integration.test.ts` proves this by dumping every table after an upload and searching it for a marker string.
+4. Only the skills you tick and save are stored.
+
+The optional local llama.cpp step (`SKILL_LLM_ENABLED=true`, `SKILL_LLM_URL` on localhost) only suggests catalogue slugs, which you confirm. It is off by default, and the app works fully with it off. It runs inside the upload request, not as a queued job, because a queued job would hold the resume text in Redis.
+
 ## Tests
 
 ```sh
 pnpm test                                   # unit tests, no network
 pnpm -F @forkfirst/worker test:integration  # live poll; needs GITHUB_TOKEN and DATABASE_URL
+pnpm -F @forkfirst/skills test:integration  # skill profiles and the resume privacy proof; needs DATABASE_URL
 ```
 
 The integration test writes to the database it is given (it truncates the poll tables first), so point it at a disposable database. Without `GITHUB_TOKEN` it is skipped and says why.

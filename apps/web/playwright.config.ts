@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
@@ -17,6 +18,9 @@ const TEST_ENV = {
   FAKE_OUTBOX_FILE: path.join(__dirname, ".e2e", "outbox.jsonl"),
   VAPID_PUBLIC_KEY: "",
   VAPID_PRIVATE_KEY: "",
+  // Random per run, never written to a file. e2e data is reset on every run, so nothing needs it later.
+  SKILL_DATA_KEY: randomBytes(32).toString("base64"),
+  SKILL_LLM_ENABLED: "false",
 };
 
 export default defineConfig({

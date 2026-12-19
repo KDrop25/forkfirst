@@ -22,10 +22,13 @@ export async function AppHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-3 text-sm">
+        <div className="ml-auto flex items-center gap-2 whitespace-nowrap text-sm">
           <ThemeToggle />
           {userId ? (
             <>
+              <Link href="/for-me" className="text-ink underline-offset-4 hover:underline">
+                For me
+              </Link>
               <Link href="/settings/filters" className="text-ink underline-offset-4 hover:underline">
                 Saved filters
               </Link>

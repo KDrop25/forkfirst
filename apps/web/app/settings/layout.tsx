@@ -20,6 +20,18 @@ export default async function SettingsLayout({ children }: { children: React.Rea
         >
           Alerts
         </Link>
+        <Link
+          href="/settings/profile"
+          className="whitespace-nowrap py-2 text-ink underline-offset-4 hover:underline"
+        >
+          Skill profile
+        </Link>
+        <Link
+          href="/settings/account"
+          className="whitespace-nowrap py-2 text-ink underline-offset-4 hover:underline"
+        >
+          Account
+        </Link>
       </nav>
       <div className="min-w-0">{children}</div>
     </div>

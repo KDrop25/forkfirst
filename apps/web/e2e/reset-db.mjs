@@ -8,6 +8,7 @@ import {
   runMigrations,
   seedReferenceData,
 } from "@forkfirst/db";
+import { loadCatalogue, syncCatalogue } from "@forkfirst/skills";
 import { sql } from "drizzle-orm";
 
 const url = process.env.DATABASE_URL;
@@ -18,6 +19,7 @@ await db.execute(sql`drop schema if exists drizzle cascade`);
 await db.execute(sql`create schema public`);
 await runMigrations(db);
 await seedReferenceData(db);
+await syncCatalogue(db, loadCatalogue());
 
 const [repo] = await db
   .insert(repos)
@@ -93,6 +95,11 @@ await db.insert(issues).values([
 ]);
 const windowEnd = new Date();
 const windowStart = new Date(windowEnd.getTime() - 7 * 24 * 3600 * 1000);
+// Fixture issue 5101 needs TypeScript and docs, so the For me page has something to rank.
+await db.execute(
+  sql`update issues set required_skills = '["typescript","docs"]'::jsonb where github_id = 5101`,
+);
+
 await db.insert(labelAliasProposals).values([
   { label: "needs-help", seenCount: 240, suggestedKind: "help-wanted", windowStart, windowEnd },
   { label: "area-docs", seenCount: 120, suggestedKind: "docs", windowStart, windowEnd },

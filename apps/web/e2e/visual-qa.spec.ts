@@ -18,6 +18,11 @@ const ACCOUNT_PAGES = [
   { name: "filters", path: "/settings/filters" },
   { name: "filter-new", path: "/settings/filters/new" },
   { name: "alerts", path: "/settings/alerts" },
+  { name: "profile", path: "/settings/profile" },
+  { name: "quiz", path: "/settings/profile/quiz/git" },
+  { name: "resume", path: "/settings/profile/resume" },
+  { name: "for-me", path: "/for-me" },
+  { name: "account", path: "/settings/account" },
 ];
 
 mkdirSync(QA_DIR, { recursive: true });

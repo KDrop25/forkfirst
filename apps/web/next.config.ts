@@ -6,6 +6,10 @@ const config: NextConfig = {
   serverExternalPackages: [
     "@forkfirst/db",
     "@forkfirst/alerts",
+    "@forkfirst/skills",
+    "unpdf",
+    "mammoth",
+    "yaml",
     "pg",
     "grammy",
     "resend",

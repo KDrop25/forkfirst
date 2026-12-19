@@ -4,8 +4,17 @@ import { DIFFICULTY_LABELS } from "@/lib/criteria";
  * The signature glyph: four rungs, filled up to the level. Always shown with the number and the word,
  * so the meaning never depends on colour or shape alone.
  */
-export function DifficultyLadder({ level, size = "md" }: { level: number; size?: "sm" | "md" }) {
-  const label = DIFFICULTY_LABELS[level] ?? "Unknown";
+export function DifficultyLadder({
+  level,
+  size = "md",
+  labels = DIFFICULTY_LABELS,
+}: {
+  level: number;
+  size?: "sm" | "md";
+  /** Issue difficulty words by default; skill levels pass SKILL_LEVEL_LABELS. */
+  labels?: Record<number, string>;
+}) {
+  const label = labels[level] ?? "Unknown";
   const h = size === "sm" ? 16 : 24;
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">

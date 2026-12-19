@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test",
+    "test": "node e2e/run-if-db.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -16,6 +16,7 @@
     "@forkfirst/alerts": "workspace:*",
     "@forkfirst/db": "workspace:*",
     "@forkfirst/github-app": "workspace:*",
+    "@forkfirst/skills": "workspace:*",
     "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",
     "grammy": "^1.48.0",
