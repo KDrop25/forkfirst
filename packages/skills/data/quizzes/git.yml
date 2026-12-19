@@ -1,0 +1,17 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: git
+questions:
+  - { id: git-001, difficulty: 1, prompt: "Which command creates a new branch and switches to it?", options: ["git branch -c new-branch", "git checkout -b new-branch", "git switch --create-only new-branch", "git new-branch"], answer: 1 }
+  - { id: git-002, difficulty: 1, prompt: "Which command stages every change in the working tree, including new files and deletions?", options: ["git add -u", "git add -A", "git commit -a", "git stage ."], answer: 1 }
+  - { id: git-003, difficulty: 1, prompt: "What does git clone create by default?", options: ["A bare repository with no working tree", "A copy of the repository with a remote named origin", "A new empty repository", "A repository with only a main branch and no history"], answer: 1 }
+  - { id: git-004, difficulty: 2, prompt: "Which command undoes a commit that was already pushed, without rewriting shared history?", options: ["git reset --hard HEAD~1", "git revert <commit>", "git commit --amend", "git rebase -i"], answer: 1 }
+  - { id: git-005, difficulty: 2, prompt: "What is git stash for?", options: ["Permanently deleting uncommitted changes", "Saving uncommitted changes so the working tree is clean, then reapplying them later", "Creating a tag", "Pushing changes to a remote"], answer: 1 }
+  - { id: git-006, difficulty: 2, prompt: "Which statement about git fetch and git pull is correct?", options: ["fetch updates your working files; pull does not", "pull is a fetch followed by a merge or rebase into the current branch", "fetch always rebases", "They are identical"], answer: 1 }
+  - { id: git-007, difficulty: 2, prompt: "What does a merge commit have that a fast-forward merge does not create?", options: ["A second parent", "A tag", "A signature", "No parents"], answer: 0 }
+  - { id: git-008, difficulty: 3, prompt: "You rebase a feature branch that others already pulled. What is the main risk?", options: ["The remote repository is deleted", "The rewritten commits get new hashes, so people who built on the old ones diverge", "All files are lost", "Tags are removed"], answer: 1 }
+  - { id: git-009, difficulty: 3, prompt: "What does git bisect do?", options: ["Splits the repository in two", "Binary-searches history to find the commit that introduced a bug", "Compares two branches file by file", "Shows who last changed each line"], answer: 1 }
+  - { id: git-010, difficulty: 3, prompt: "Which command shows the history of where HEAD and branches pointed, so a commit lost by git reset --hard can be recovered?", options: ["git log --all", "git reflog", "git status", "git tag --list"], answer: 1 }
+  - { id: git-011, difficulty: 4, prompt: "Which push option is safest after you rewrite a shared branch?", options: ["git push --force", "git push --force-with-lease", "git push --mirror", "git push --delete"], answer: 1 }
+  - { id: git-012, difficulty: 4, prompt: "What does git rerere do?", options: ["Re-runs the last push", "Records how a conflict was resolved and reuses that resolution when the same conflict appears again", "Rewrites the author of old commits", "Renames remote branches"], answer: 1 }

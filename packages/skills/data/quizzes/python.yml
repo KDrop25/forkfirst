@@ -1,0 +1,17 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: python
+questions:
+  - { id: py-001, difficulty: 1, prompt: "What does len([1, 2, 3]) return?", options: ["2", "3", "4", "[1, 2, 3]"], answer: 1 }
+  - { id: py-002, difficulty: 1, prompt: "Which is the idiomatic loop when you need both index and value?", options: ["for i, x in enumerate(xs):", "for i in xs:  # i is the index", "for i = 0; i < len(xs); i++", "for x in xs.index():"], answer: 0 }
+  - { id: py-003, difficulty: 1, prompt: "What is the result of 7 / 2 in Python 3?", options: ["3 as an int", "3.5 as a float", "3 rounded to a float", "A Decimal"], answer: 1 }
+  - { id: py-004, difficulty: 2, prompt: "What does d.get(\"k\", 0) return when \"k\" is missing from d?", options: ["It raises KeyError", "0", "None", "It stores 0 under \"k\""], answer: 1 }
+  - { id: py-005, difficulty: 2, prompt: "What goes wrong with def f(items=[]): items.append(1)?", options: ["Nothing; each call gets a fresh list", "The default list is created once and shared between calls", "It is a syntax error", "The default is copied on every call"], answer: 1 }
+  - { id: py-006, difficulty: 2, prompt: "What is a list comprehension equivalent to?", options: ["A generator that cannot be iterated", "A for loop that builds a list", "A dict literal", "A class definition"], answer: 1 }
+  - { id: py-007, difficulty: 2, prompt: "What does with open(path) as f: guarantee?", options: ["The file is read fully into memory", "The file is closed when the block ends, even if an error is raised", "The file is locked against other processes", "The file is opened read-only"], answer: 1 }
+  - { id: py-008, difficulty: 3, prompt: "What does asyncio.gather do?", options: ["Runs coroutines one after another", "Runs awaitables concurrently and returns the results in input order", "Cancels all running tasks", "Starts one thread per coroutine"], answer: 1 }
+  - { id: py-009, difficulty: 3, prompt: "What is the difference between is and ==?", options: ["They are the same", "is checks identity, == checks equality of value", "is checks type, == checks identity", "== is faster and always safer"], answer: 1 }
+  - { id: py-010, difficulty: 3, prompt: "What does the GIL limit in CPython?", options: ["File I/O", "Running Python bytecode on several threads at the same time", "Network sockets", "Memory allocation for tuples"], answer: 1 }
+  - { id: py-011, difficulty: 4, prompt: "Which Python version added the match statement?", options: ["3.6", "3.8", "3.10", "3.12"], answer: 2 }
+  - { id: py-012, difficulty: 4, prompt: "What does __slots__ in a class body do?", options: ["Makes methods private", "Restricts instance attributes and drops the per-instance __dict__ to save memory", "Allows multiple inheritance", "Creates class-level counters"], answer: 1 }

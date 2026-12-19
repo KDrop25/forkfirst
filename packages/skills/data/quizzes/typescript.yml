@@ -1,0 +1,17 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: typescript
+questions:
+  - { id: ts-001, difficulty: 1, prompt: "Which keyword declares a binding that cannot be reassigned?", options: ["var", "let", "const", "readonly"], answer: 2 }
+  - { id: ts-002, difficulty: 1, prompt: "How does unknown differ from any?", options: ["unknown is an alias for any", "A value of type unknown must be narrowed before most operations", "unknown allows any property access", "unknown cannot hold null"], answer: 1 }
+  - { id: ts-003, difficulty: 1, prompt: "What does strict: true in tsconfig.json turn on?", options: ["Only checks for JSON syntax", "A group of strict checks, including strictNullChecks and noImplicitAny", "Faster compilation only", "Bundler module resolution"], answer: 1 }
+  - { id: ts-004, difficulty: 2, prompt: "Given type A = { x: number } & { y: string }, which value is assignable to A?", options: ["{ x: 1 }", "{ x: 1, y: \"a\" }", "{ y: \"a\" }", "{ x: \"1\", y: \"a\" }"], answer: 1 }
+  - { id: ts-005, difficulty: 2, prompt: "What does keyof { a: 1; b: 2 } produce?", options: ["number", "\"a\" | \"b\"", "{ a: 1; b: 2 }", "string[]"], answer: 1 }
+  - { id: ts-006, difficulty: 2, prompt: "What is a type predicate such as (x: unknown) => x is string used for?", options: ["Runtime validation that always throws", "Telling the compiler that a true result means x is a string", "Converting a value to a string", "Declaring a generic parameter"], answer: 1 }
+  - { id: ts-007, difficulty: 2, prompt: "Which utility type makes every property of T optional?", options: ["Required<T>", "Partial<T>", "Readonly<T>", "Pick<T, K>"], answer: 1 }
+  - { id: ts-008, difficulty: 3, prompt: "Promise.all is called with a Promise<number> and a Promise<string>. What is the resolved tuple type?", options: ["(number | string)[]", "[number, string]", "Promise<number | string>", "any[]"], answer: 1 }
+  - { id: ts-009, difficulty: 3, prompt: "What does the satisfies operator do?", options: ["Changes the runtime value", "Checks an expression against a type while keeping its more specific inferred type", "Creates a new named type", "Turns off excess property checks everywhere"], answer: 1 }
+  - { id: ts-010, difficulty: 3, prompt: "Why do many teams prefer an as const object to a TypeScript enum?", options: ["Enums cannot hold string values", "Enums emit extra runtime code and have quirks, while an as const object is plain JavaScript", "Const objects are faster to type-check", "Enums were removed in TypeScript 5"], answer: 1 }
+  - { id: ts-011, difficulty: 4, prompt: "In a conditional type, what does infer do?", options: ["Declares an unused variable", "Captures part of the checked type so the branch can use it", "Forces any", "Marks a function as inferred"], answer: 1 }
+  - { id: ts-012, difficulty: 4, prompt: "With strictFunctionTypes, how are parameters of a function-typed property (not a method) compared?", options: ["Contravariantly", "Bivariantly", "Not compared", "Covariantly with the return type"], answer: 0 }

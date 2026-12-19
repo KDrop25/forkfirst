@@ -1,0 +1,60 @@
+# ForkFirst skill catalogue. Anyone can add an entry by opening a pull request.
+#
+# Rules for contributors:
+#   - slug: lower-case, letters, digits and dashes only. It is the stable id stored in the database. Never rename a slug that is live.
+#   - name: the canonical display name.
+#   - category: one of language, framework, tool, area.
+#   - aliases: other spellings people write. Matching ignores case, except for terms of two characters or fewer
+#     (for example "JS", "TS", "C", "Go"), which only match when written exactly as in this file. Do not add a
+#     common English word as an alias.
+#   - Keep the list in alphabetical order inside each category.
+skills:
+  # languages
+  - { slug: c, name: C, category: language, aliases: ["ANSI C"] }
+  - { slug: cpp, name: C++, category: language, aliases: ["c++", "cplusplus", "cpp"] }
+  - { slug: csharp, name: C#, category: language, aliases: ["c#", "csharp", "c sharp"] }
+  - { slug: dart, name: Dart, category: language, aliases: [] }
+  - { slug: elixir, name: Elixir, category: language, aliases: [] }
+  - { slug: go, name: Go, category: language, aliases: ["Golang"] }
+  - { slug: java, name: Java, category: language, aliases: [] }
+  - { slug: javascript, name: JavaScript, category: language, aliases: ["JS", "ECMAScript", "ES2015", "Node.js", "NodeJS", "Node js"] }
+  - { slug: kotlin, name: Kotlin, category: language, aliases: [] }
+  - { slug: php, name: PHP, category: language, aliases: [] }
+  - { slug: python, name: Python, category: language, aliases: ["python3", "python 3"] }
+  - { slug: ruby, name: Ruby, category: language, aliases: [] }
+  - { slug: rust, name: Rust, category: language, aliases: ["rustlang"] }
+  - { slug: swift, name: Swift, category: language, aliases: [] }
+  - { slug: typescript, name: TypeScript, category: language, aliases: ["TS", "TSX"] }
+  # frameworks and runtimes
+  - { slug: angular, name: Angular, category: framework, aliases: ["angularjs"] }
+  - { slug: django, name: Django, category: framework, aliases: [] }
+  - { slug: express, name: Express, category: framework, aliases: ["express.js", "expressjs"] }
+  - { slug: fastapi, name: FastAPI, category: framework, aliases: ["fast api"] }
+  - { slug: flutter, name: Flutter, category: framework, aliases: [] }
+  - { slug: laravel, name: Laravel, category: framework, aliases: [] }
+  - { slug: nextjs, name: Next.js, category: framework, aliases: ["next.js", "nextjs", "next js"] }
+  - { slug: nuxt, name: Nuxt, category: framework, aliases: ["Nuxt.js", "NuxtJS"] }
+  - { slug: rails, name: Ruby on Rails, category: framework, aliases: ["rails", "ruby on rails", "ror"] }
+  - { slug: react, name: React, category: framework, aliases: ["reactjs", "react.js"] }
+  - { slug: spring, name: Spring, category: framework, aliases: ["spring boot", "springboot"] }
+  - { slug: svelte, name: Svelte, category: framework, aliases: ["sveltekit"] }
+  - { slug: vue, name: Vue, category: framework, aliases: ["vue.js", "vuejs"] }
+  # tools and platforms
+  - { slug: docker, name: Docker, category: tool, aliases: ["dockerfile", "docker compose", "docker-compose"] }
+  - { slug: git, name: Git, category: tool, aliases: [] }
+  - { slug: graphql, name: GraphQL, category: tool, aliases: [] }
+  - { slug: kubernetes, name: Kubernetes, category: tool, aliases: ["k8s"] }
+  - { slug: postgresql, name: PostgreSQL, category: tool, aliases: ["postgres", "psql"] }
+  - { slug: redis, name: Redis, category: tool, aliases: ["valkey"] }
+  - { slug: sql, name: SQL, category: tool, aliases: ["mysql", "sqlite"] }
+  - { slug: webpack, name: webpack, category: tool, aliases: [] }
+  - { slug: vite, name: Vite, category: tool, aliases: ["vitejs"] }
+  - { slug: tailwind, name: Tailwind CSS, category: tool, aliases: ["tailwind", "tailwindcss"] }
+  - { slug: terraform, name: Terraform, category: tool, aliases: [] }
+  # areas of work
+  - { slug: accessibility, name: Accessibility, category: area, aliases: ["a11y", "wcag", "screen reader"] }
+  - { slug: design, name: Design, category: area, aliases: ["ui design", "ux design", "ui/ux", "figma"] }
+  - { slug: docs, name: Documentation, category: area, aliases: ["technical writing", "documentation", "tech writing"] }
+  - { slug: i18n, name: Translation and localisation, category: area, aliases: ["translation", "localization", "localisation", "i18n", "l10n"] }
+  - { slug: testing, name: Testing, category: area, aliases: ["unit testing", "test automation", "QA", "end-to-end testing", "e2e testing"] }
+  - { slug: security, name: Security, category: area, aliases: ["appsec", "security engineering"] }
