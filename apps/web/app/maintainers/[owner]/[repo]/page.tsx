@@ -89,9 +89,7 @@ export default async function MaintainerRepoPage({
       </header>
 
       {sp.saved === "settings" ? <Notice tone="success">Settings saved.</Notice> : null}
-      {sp.saved === "mentor" ? (
-        <Notice tone="success">Mentor status saved for that issue.</Notice>
-      ) : null}
+      {sp.saved === "mentor" ? <Notice tone="success">Mentor status saved for that issue.</Notice> : null}
       {repo.alertsPaused ? (
         <Notice tone="info">Alerts are paused for this repo. No new alerts are sent for its issues.</Notice>
       ) : null}

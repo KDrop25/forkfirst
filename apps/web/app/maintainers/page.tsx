@@ -4,7 +4,7 @@ import Link from "next/link";
 import { signInWithGitHub } from "@/app/sign-in/actions";
 import { Button } from "@/components/Button";
 import { appDb } from "@/lib/db";
-import { githubAppInstallUrl } from "@/lib/env";
+import { githubAppInstallUrl, githubEnabled } from "@/lib/env";
 import { adminInstalledRepos, maintainerSession } from "@/lib/maintainer";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +25,16 @@ export default async function MaintainersPage() {
             dashboard.
           </p>
         </header>
-        <form action={signInWithGitHub} className="flex flex-col gap-2 md:max-w-[400px]">
-          <input type="hidden" name="callbackUrl" value="/maintainers" />
-          <Button>Continue with GitHub</Button>
-        </form>
+        {githubEnabled() ? (
+          <form action={signInWithGitHub} className="flex flex-col gap-2 md:max-w-[400px]">
+            <input type="hidden" name="callbackUrl" value="/maintainers" />
+            <Button>Continue with GitHub</Button>
+          </form>
+        ) : (
+          <p role="status" className="max-w-[68ch] rounded-md border border-line p-4 text-sm text-muted">
+            GitHub sign-in is not set up on this server, so the maintainer dashboard is not available here.
+          </p>
+        )}
       </div>
     );
   }
