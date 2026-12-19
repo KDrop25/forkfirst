@@ -115,6 +115,35 @@ Resume upload is optional and for people 18 or over, who confirm that first.
 
 The optional local llama.cpp step (`SKILL_LLM_ENABLED=true`, `SKILL_LLM_URL` on localhost) only suggests catalogue slugs, which you confirm. It is off by default, and the app works fully with it off. It runs inside the upload request, not as a queued job, because a queued job would hold the resume text in Redis.
 
+## Remote MCP server
+
+ForkFirst runs a remote MCP server at `/mcp` (Streamable HTTP). AI assistants that support custom connectors can search issues, get suggestions that fit a user's skills, and save alert filters. Setup steps for Claude, ChatGPT developer mode and Claude Code are on the `/docs/mcp` page.
+
+Connections use OAuth 2.1 with PKCE. Clients can register with Client ID Metadata Documents or Dynamic Client Registration. Access tokens last one hour. Refresh tokens rotate on every use, and reusing an old one revokes the connection. Users see and revoke connected apps at `/settings/connected-apps`. Tokens and codes are stored as SHA-256 hashes.
+
+Each call is limited to 60 a minute per user. Issue titles and text come from GitHub and are treated as data. The server never returns email addresses, tokens or other users' data.
+
+### Scopes and what each tool can change
+
+| Scope | What it allows | Tools that need it |
+|---|---|---|
+| `issues:read` | Read open issues, issue details and search results. | `search_issues`, `get_issue`, `suggest_issues_for_me` |
+| `profile:read` | Read the skill profile. | `get_my_profile`, `suggest_issues_for_me` |
+| `profile:write` | Add or change skills. Changes are stored unconfirmed and do not affect matching until the user confirms them on the site. | `update_skill_profile` |
+| `alerts:write` | Save filters and turn their alerts on or off. Alerts go only to confirmed channels. | `save_filter`, `subscribe_alerts` |
+
+| Tool | Read-only hint | Changes |
+|---|---|---|
+| `search_issues` | yes | Nothing. |
+| `get_issue` | yes | Nothing. |
+| `suggest_issues_for_me` | yes | Records one `mcp` row per suggested issue. It counts toward the issue's cap of 25 alerts, so the hint is set as the spec asks but the call does write that counter. |
+| `get_my_profile` | yes | Nothing. |
+| `update_skill_profile` | no | Adds or changes skills as unconfirmed. A confirmed skill changed here becomes unconfirmed again. |
+| `save_filter` | no | Creates an inactive filter. A user can keep up to 20. |
+| `subscribe_alerts` | no | Turns one of the user's filters on or off. |
+
+Discovery documents: `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`.
+
 ## Tests
 
 ```sh
