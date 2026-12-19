@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   bigserial,
@@ -39,6 +40,14 @@ export const repos = pgTable(
     eligible: boolean("eligible").notNull().default(false),
     optedOut: boolean("opted_out").notNull().default(false),
     enrichedAt: timestamp("enriched_at", { withTimezone: true }),
+    /** 0 to 100, see the quality score in apps/worker. Null until the first computation. */
+    qualityScore: real("quality_score"),
+    /** Median hours from an issue opening to its first maintainer comment, over recent issues. */
+    medianFirstReplyHours: real("median_first_reply_hours"),
+    /** Share of merged pull requests (last 90 days) by first-time contributors. */
+    firstTimerMergedShare: real("first_timer_merged_share"),
+    lastReleaseAt: timestamp("last_release_at", { withTimezone: true }),
+    qualityComputedAt: timestamp("quality_computed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -84,6 +93,11 @@ export const issues = pgTable(
     uniqueIndex("issues_github_id_key").on(t.githubId),
     uniqueIndex("issues_repo_number_key").on(t.repoId, t.number),
     index("issues_active_score_idx").on(t.active, t.score),
+    // Full-text search over title and excerpt for "similar issues". The query must use this exact expression.
+    index("issues_fts_idx").using(
+      "gin",
+      sql`to_tsvector('english', coalesce(${t.title}, '') || ' ' || coalesce(${t.bodyExcerpt}, ''))`,
+    ),
   ],
 );
 
@@ -112,6 +126,29 @@ export const labelAliases = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("label_aliases_alias_key").on(t.alias)],
+);
+
+/**
+ * Labels that the weekly GH Archive job saw often and that are not yet aliases. Proposals never affect
+ * scoring or feeds until an admin accepts one, which copies it into label_aliases.
+ */
+export const labelAliasProposals = pgTable(
+  "label_alias_proposals",
+  {
+    id: serial("id").primaryKey(),
+    label: text("label").notNull(),
+    /** Issues carrying the label in the archive window. */
+    seenCount: integer("seen_count").notNull().default(0),
+    /** Kind suggested by the keyword rules, or null when none fits. The admin chooses in the end. */
+    suggestedKind: text("suggested_kind"),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    windowEnd: timestamp("window_end", { withTimezone: true }).notNull(),
+    /** pending, accepted or rejected. */
+    status: text("status").notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("label_alias_proposals_label_key").on(t.label)],
 );
 
 export const issueKinds = pgTable("issue_kinds", {
