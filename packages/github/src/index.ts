@@ -1,5 +1,14 @@
 export { createGitHubClient, type GitHubClient } from "./client.js";
 export {
+  buildQualityQuery,
+  fetchQualitySnapshots,
+  QUALITY_BATCH_SIZE,
+  type QualityComment,
+  type QualityIssue,
+  type QualityPull,
+  type QualityRepoRaw,
+} from "./quality.js";
+export {
   GitHubRateLimitError,
   isNearlyExhausted,
   rateLimitFromError,

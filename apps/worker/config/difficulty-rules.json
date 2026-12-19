@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "base": 2,
+  "min": 1,
+  "max": 4,
+  "kinds": {
+    "beginner": -1,
+    "help-wanted": 0,
+    "bug": 0,
+    "docs": -0.5,
+    "tests": 0,
+    "translation": -0.5,
+    "design": 0.5,
+    "feature": 0,
+    "security": 1,
+    "performance": 1
+  },
+  "keywords": [
+    {
+      "name": "concurrency",
+      "pattern": "race condition|data race|deadlock|concurren(cy|t)|memory leak",
+      "where": "any",
+      "weight": 1
+    },
+    {
+      "name": "large-change",
+      "pattern": "refactor|rewrite|migrat(e|ion)|redesign|architect(ure)?",
+      "where": "any",
+      "weight": 0.5
+    },
+    {
+      "name": "parser-or-compiler",
+      "pattern": "parser|compiler|type checker|codegen|\\bast\\b",
+      "where": "any",
+      "weight": 0.5
+    },
+    {
+      "name": "small-change",
+      "pattern": "typo|spelling|one[- ]liner|trivial|simple fix|small fix",
+      "where": "any",
+      "weight": -0.5
+    }
+  ],
+  "bodyLength": [
+    {
+      "minChars": 1500,
+      "weight": 0.25
+    },
+    {
+      "minChars": 4000,
+      "weight": 0.25
+    }
+  ],
+  "namedThings": [
+    {
+      "minCount": 2,
+      "weight": 0.25
+    },
+    {
+      "minCount": 4,
+      "weight": 0.25
+    },
+    {
+      "minCount": 8,
+      "weight": 0.25
+    }
+  ],
+  "repoStars": [
+    {
+      "minStars": 10000,
+      "weight": 0.25
+    },
+    {
+      "minStars": 100000,
+      "weight": 0.25
+    }
+  ]
+}

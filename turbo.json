@@ -10,7 +10,8 @@
       "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "E2E_DATABASE_URL", "GITHUB_TOKEN"]
     },
     "test:integration": {
       "cache": false

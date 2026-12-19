@@ -2,8 +2,9 @@ import { issues, labels } from "@forkfirst/db";
 import { fullNameFromRepositoryUrl, labelNames, type SearchIssueItem } from "@forkfirst/github";
 import { sql } from "drizzle-orm";
 import type { JobContext } from "./context.js";
+import { defaultDifficultyRules, difficultyV2 } from "./difficulty/v2.js";
 import { getRepo } from "./enrich.js";
-import { difficultyV1, labelsToKinds } from "./normalize.js";
+import { labelsToKinds } from "./normalize.js";
 import { scoreIssueV1 } from "./score.js";
 
 export const BODY_EXCERPT_CHARS = 500;
@@ -47,7 +48,10 @@ export async function storeIssue(
     bodyLength,
     labels: names,
     kinds,
-    difficulty: difficultyV1({ kinds, title: item.title, body, bodyLength }),
+    difficulty: difficultyV2(
+      { kinds, title: item.title, body, bodyLength, repoStars: repo.stars },
+      defaultDifficultyRules(),
+    ).level,
     comments: item.comments,
     updatedAt,
     score: scoreIssueV1(

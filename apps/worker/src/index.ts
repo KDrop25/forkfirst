@@ -2,16 +2,20 @@ import { runMatchJob, transportsFromEnv } from "@forkfirst/alerts";
 import { createDb, runMigrations, seedReferenceData } from "@forkfirst/db";
 import { createGitHubClient } from "@forkfirst/github";
 import { Queue, Worker } from "bullmq";
+import { gharchiveOnce } from "./archive/job.js";
 import { connectionFromUrl, loadConfig } from "./config.js";
 import { consoleLogger, type JobContext } from "./context.js";
 import { RequestPacer } from "./pacer.js";
 import { loadAliases, pollOnce } from "./poll.js";
+import { qualityOnce } from "./quality/job.js";
 import { recheckOnce } from "./recheck.js";
 
 export const QUEUE_NAME = "forkfirst";
 const POLL_EVERY_MS = 60_000;
 const RECHECK_EVERY_MS = 20 * 60_000;
 const MATCH_EVERY_MS = 60_000;
+const QUALITY_EVERY_MS = 6 * 60 * 60 * 1000;
+const GHARCHIVE_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function main(): Promise<void> {
   const config = loadConfig();
@@ -33,6 +37,8 @@ async function main(): Promise<void> {
   await queue.upsertJobScheduler("poll", { every: POLL_EVERY_MS }, { name: "poll" });
   await queue.upsertJobScheduler("recheck", { every: RECHECK_EVERY_MS }, { name: "recheck" });
   await queue.upsertJobScheduler("match", { every: MATCH_EVERY_MS }, { name: "match" });
+  await queue.upsertJobScheduler("quality", { every: QUALITY_EVERY_MS }, { name: "quality" });
+  await queue.upsertJobScheduler("gharchive", { every: GHARCHIVE_EVERY_MS }, { name: "gharchive" });
   const transports = transportsFromEnv();
 
   const worker = new Worker(
@@ -45,6 +51,14 @@ async function main(): Promise<void> {
       }
       if (job.name === "recheck") {
         await recheckOnce(ctx);
+        return;
+      }
+      if (job.name === "quality") {
+        await qualityOnce(ctx);
+        return;
+      }
+      if (job.name === "gharchive") {
+        await gharchiveOnce(ctx);
         return;
       }
       if (job.name === "match") {

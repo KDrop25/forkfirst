@@ -1,6 +1,6 @@
 import { issues } from "@forkfirst/db";
 import { fetchLiveIssueStates, type IssueLiveState, retireReason } from "@forkfirst/github";
-import { asc, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { JobContext } from "./context.js";
 
 export interface RecheckSummary {
@@ -24,7 +24,7 @@ export async function recheckOnce(ctx: JobContext): Promise<RecheckSummary> {
     .select({ id: issues.id, nodeId: issues.nodeId })
     .from(issues)
     .where(eq(issues.active, true))
-    .orderBy(asc(sql`${issues.lastCheckedAt} nulls first`));
+    .orderBy(sql`${issues.lastCheckedAt} asc nulls first`);
   if (active.length === 0) return summary;
 
   let states: IssueLiveState[];
