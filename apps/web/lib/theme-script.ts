@@ -1,0 +1,2 @@
+/** Runs before first paint: applies the stored theme (or the system theme) so dark mode never flashes. */
+export const themeInitScript = `(function(){try{var m=document.cookie.match(/(?:^|; )ff-theme=(light|dark|system)/);var t=m?m[1]:'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;

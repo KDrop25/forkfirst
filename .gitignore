@@ -7,3 +7,12 @@ coverage/
 graft/
 graphify-out/
 .DS_Store
+
+# Phase 2 web app local artifacts
+apps/web/.next/
+apps/web/.e2e/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/next-env.d.ts
+apps/web/AGENTS.md
+apps/web/tsconfig.tsbuildinfo
