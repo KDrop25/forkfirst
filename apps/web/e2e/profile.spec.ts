@@ -95,13 +95,21 @@ test.describe("skill profile", () => {
     expect(body.skills.map((s) => s.skill)).toContain("typescript");
 
     await page.goto("/settings/account");
-    await page.getByLabel("Type DELETE to confirm").fill("delete");
-    await page.getByRole("button", { name: "Delete my account" }).click();
-    await expect(page).toHaveURL(/\/settings\/account\?status=not_confirmed/);
-    await expect(page.getByText("Your account was not deleted.")).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Delete account" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+    await expect(dialog).toBeVisible();
+    const submit = dialog.getByRole("button", { name: "Delete my account" });
+    await dialog.getByLabel("Type DELETE to confirm").fill("delete");
+    await expect(submit).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
 
-    await page.getByLabel("Type DELETE to confirm").fill("DELETE");
-    await page.getByRole("button", { name: "Delete my account" }).click();
+    await trigger.click();
+    await dialog.getByLabel("Type DELETE to confirm").fill("DELETE");
+    await expect(submit).toBeEnabled();
+    await submit.click();
     await expect(page).toHaveURL(/status=account_deleted/);
     const after = await page.request.get("/api/account/export", { maxRedirects: 0 });
     expect(after.status()).toBe(401);

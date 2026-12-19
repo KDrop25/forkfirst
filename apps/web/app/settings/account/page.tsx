@@ -1,4 +1,4 @@
-import { Button } from "@/components/Button";
+import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 import { Notice } from "@/components/Notice";
 import { requireUserId } from "@/lib/session";
 import { deleteAccountAction } from "./actions";
@@ -42,24 +42,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           Delete account
         </h2>
         <p className="text-sm">
-          This removes your account, your skills, quiz attempts, GitHub history cache, saved filters, alert
-          channels and sign-in sessions. It cannot be undone.
+          Deleting removes your account and everything tied to it. It cannot be undone. You will be asked to
+          type DELETE before anything is removed.
         </p>
-        <form action={deleteAccountAction} className="flex flex-col gap-3 md:max-w-[400px]">
-          <label htmlFor="confirm" className="text-sm font-medium">
-            Type DELETE to confirm
-          </label>
-          <input
-            id="confirm"
-            name="confirm"
-            autoComplete="off"
-            required
-            className="min-h-11 rounded-sm border border-line-strong bg-raised px-3"
-          />
-          <div>
-            <Button variant="danger">Delete my account</Button>
-          </div>
-        </form>
+        <div>
+          <DeleteAccountDialog action={deleteAccountAction} />
+        </div>
       </section>
     </div>
   );
