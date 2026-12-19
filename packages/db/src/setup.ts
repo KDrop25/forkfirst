@@ -1,3 +1,4 @@
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { Db } from "./client.js";
@@ -5,7 +6,8 @@ import { issueKinds, labelAliases } from "./schema.js";
 import { ISSUE_KINDS, LABEL_ALIASES } from "./seed.js";
 
 /** Folder of generated SQL migrations, resolved from both src/ (tests) and dist/ (runtime). */
-export const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
+// Plain path maths, not new URL(..., import.meta.url): Next.js would otherwise try to bundle it as an asset.
+export const migrationsFolder = resolve(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
 export async function runMigrations(db: Db): Promise<void> {
   await migrate(db, { migrationsFolder });

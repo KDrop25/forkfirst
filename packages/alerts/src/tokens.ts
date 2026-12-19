@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export type LinkAction = "unsub" | "pause";
+export type LinkAction = "unsub" | "pause" | "confirm";
 
 export interface LinkPayload {
-  /** action: unsubscribe this channel, or pause it for 7 days */
+  /** action: unsubscribe this channel, pause it for 7 days, or confirm it (double opt-in) */
   a: LinkAction;
   /** user id */
   u: string;
@@ -40,7 +40,7 @@ export function verifyLink(token: string, secret: string, nowSeconds: number): L
   }
   const p = parsed as Partial<LinkPayload>;
   if (
-    (p.a !== "unsub" && p.a !== "pause") ||
+    (p.a !== "unsub" && p.a !== "pause" && p.a !== "confirm") ||
     typeof p.u !== "string" ||
     typeof p.c !== "number" ||
     typeof p.e !== "number" ||

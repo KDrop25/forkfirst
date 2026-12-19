@@ -24,3 +24,19 @@ export function buildLinks(opts: {
     pausePage: `${base}/alerts/pause?t=${token("pause")}`,
   };
 }
+
+/** Confirmation link for a newly added channel (double opt-in). Valid for 3 days. */
+export function buildConfirmLink(opts: {
+  siteUrl: string;
+  secret: string;
+  userId: string;
+  channelId: number;
+  nowSeconds: number;
+}): string {
+  const base = opts.siteUrl.replace(/\/+$/, "");
+  const token = signLink(
+    { a: "confirm", u: opts.userId, c: opts.channelId, e: opts.nowSeconds + 3 * 24 * 3600 },
+    opts.secret,
+  );
+  return `${base}/alerts/confirm?t=${token}`;
+}

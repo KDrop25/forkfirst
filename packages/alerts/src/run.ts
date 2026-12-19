@@ -318,7 +318,7 @@ async function sendGroup(
   return anyRetry ? "retry" : "failed";
 }
 
-async function sendOne(
+export async function sendOne(
   transports: Transports,
   channel: { kind: string; address: string; meta: Record<string, string> },
   views: IssueView[],
