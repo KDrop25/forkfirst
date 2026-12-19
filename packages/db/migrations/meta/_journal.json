@@ -29,6 +29,13 @@
       "when": 1797677300810,
       "tag": "0003_phase4_github_app",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797678557458,
+      "tag": "0004_phase5_skill_profiles",
+      "breakpoints": true
     }
   ]
 }

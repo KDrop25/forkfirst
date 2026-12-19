@@ -95,6 +95,8 @@ export const issues = pgTable(
     sentCount: integer("sent_count").notNull().default(0),
     /** Set by the repo maintainer in the dashboard. Shown as a badge on the issue page. */
     mentorAvailable: boolean("mentor_available").notNull().default(false),
+    /** Skill slugs from the catalogue this issue needs, set from the repo's languages and frameworks. */
+    requiredSkills: jsonb("required_skills").$type<StringList>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -208,6 +210,8 @@ export const users = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Set when the user chose to hide their account or a sign-in is blocked. */
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /** Set when the user confirmed they are 18 or over. Needed before a resume can be uploaded. */
+    ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("users_email_key").on(t.email)],
 );
@@ -319,4 +323,96 @@ export const telegramLinkCodes = pgTable("telegram_link_codes", {
 export const matchState = pgTable("match_state", {
   key: text("key").primaryKey(),
   lastRunAt: timestamp("last_run_at", { withTimezone: true }).notNull(),
+});
+
+// ---------------------------------------------------------------------------
+// Phase 5: skill profiles
+// ---------------------------------------------------------------------------
+
+/** Canonical skills from data/skills.yml in @forkfirst/skills. Synced on every start. */
+export const skills = pgTable(
+  "skills",
+  {
+    /** Stable lower-case id, the value used in issues.required_skills and user skills. */
+    slug: text("slug").primaryKey(),
+    name: text("name").notNull(),
+    category: text("category").notNull(),
+    aliases: jsonb("aliases").$type<StringList>().notNull().default([]),
+  },
+  (t) => [index("skills_category_idx").on(t.category)],
+);
+
+/**
+ * One row per user and skill. The skill name and level are sealed with AES-256-GCM (see seal.ts in
+ * @forkfirst/skills). skill_hash is a keyed HMAC of the slug, so one user cannot hold a skill twice.
+ */
+export const userSkills = pgTable(
+  "user_skills",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    skillHash: text("skill_hash").notNull(),
+    /** Sealed JSON {"skill": slug, "level": 1-4}. */
+    sealed: text("sealed").notNull(),
+    /** form | github | quiz | resume | mcp */
+    source: text("source").notNull(),
+    /** Null until the user confirmed the entry. Only confirmed entries drive matching. */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("user_skills_user_skill_key").on(t.userId, t.skillHash)],
+);
+
+/** Multiple-choice questions loaded from data/quizzes/*.yml. The answer index never leaves the server. */
+export const quizQuestions = pgTable(
+  "quiz_questions",
+  {
+    id: text("id").primaryKey(),
+    skill: text("skill")
+      .notNull()
+      .references(() => skills.slug),
+    /** 1 to 4, the level the question tests. */
+    difficulty: smallint("difficulty").notNull(),
+    prompt: text("prompt").notNull(),
+    options: jsonb("options").$type<StringList>().notNull(),
+    /** Index into options. */
+    answer: smallint("answer").notNull(),
+    active: boolean("active").notNull().default(true),
+  },
+  (t) => [index("quiz_questions_skill_idx").on(t.skill)],
+);
+
+/** One quiz run. Created when the quiz starts, finished when answers are scored. At most one per skill per day. */
+export const quizAttempts = pgTable(
+  "quiz_attempts",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    skill: text("skill").notNull(),
+    questionIds: jsonb("question_ids").$type<StringList>().notNull(),
+    /** started | finished */
+    status: text("status").notNull().default("started"),
+    score: smallint("score"),
+    total: smallint("total").notNull(),
+    level: smallint("level"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [index("quiz_attempts_user_skill_idx").on(t.userId, t.skill, t.createdAt)],
+);
+
+/** Sealed GitHub history mapping per user, kept 7 days. */
+export const githubSkillCache = pgTable("github_skill_cache", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** Sealed JSON of the suggestions, see github-history.ts. Raw API responses are never stored. */
+  sealed: text("sealed").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
