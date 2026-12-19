@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/Button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Notice } from "@/components/Notice";
 import { appDb } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -105,9 +106,13 @@ export default async function EditFilterPage({
         <form action={sendTestAlertAction.bind(null, id)}>
           <Button variant="secondary">Send test alert</Button>
         </form>
-        <form action={deleteFilterAction.bind(null, id)}>
-          <Button variant="danger">Delete this filter</Button>
-        </form>
+        <ConfirmDialog
+          triggerLabel="Delete this filter"
+          title={`Delete "${f.name}"?`}
+          description="This removes the filter and stops its alerts. You can save a new one at any time."
+          confirmLabel="Delete filter"
+          action={deleteFilterAction.bind(null, id)}
+        />
       </div>
     </div>
   );

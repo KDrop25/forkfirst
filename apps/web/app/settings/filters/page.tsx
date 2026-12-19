@@ -2,6 +2,7 @@ import { savedFilters } from "@forkfirst/db";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/Button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { describeCriteria } from "@/lib/criteria";
 import { appDb } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -64,9 +65,13 @@ export default async function FiltersPage() {
                 <form action={toggleFilterAction.bind(null, f.id)}>
                   <Button variant="secondary">{f.active ? "Pause this filter" : "Resume this filter"}</Button>
                 </form>
-                <form action={deleteFilterAction.bind(null, f.id)}>
-                  <Button variant="danger">Delete {f.name}</Button>
-                </form>
+                <ConfirmDialog
+                  triggerLabel={`Delete ${f.name}`}
+                  title={`Delete "${f.name}"?`}
+                  description="This removes the filter and stops its alerts. You can save a new one at any time."
+                  confirmLabel="Delete filter"
+                  action={deleteFilterAction.bind(null, f.id)}
+                />
               </div>
             </li>
           ))}

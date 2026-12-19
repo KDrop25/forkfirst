@@ -1,6 +1,6 @@
 import { listConnectedApps, MCP_SCOPES, type McpScope } from "@forkfirst/mcp";
 import Link from "next/link";
-import { Button } from "@/components/Button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Notice } from "@/components/Notice";
 import { appDb } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
@@ -76,24 +76,14 @@ export default async function ConnectedAppsPage({
                   )}
                 </dd>
               </dl>
-              <details className="group">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-danger md:min-h-9">
-                  Disconnect {app.clientName}
-                </summary>
-                <form
-                  action={revokeAppAction}
-                  className="mt-3 flex flex-col gap-3 border-l-2 border-danger pl-4 sm:max-w-[420px]"
-                >
-                  <input type="hidden" name="grantId" value={app.grantId} />
-                  <p className="text-sm">
-                    {app.clientName} will lose access at once. Its tokens stop working, and it cannot refresh
-                    them.
-                  </p>
-                  <div>
-                    <Button variant="danger">Disconnect {app.clientName}</Button>
-                  </div>
-                </form>
-              </details>
+              <ConfirmDialog
+                triggerLabel={`Disconnect ${app.clientName}`}
+                title={`Disconnect ${app.clientName}?`}
+                description={`${app.clientName} will lose access at once. Its tokens stop working, and it cannot refresh them.`}
+                confirmLabel="Disconnect"
+                action={revokeAppAction}
+                hidden={{ grantId: app.grantId }}
+              />
             </li>
           ))}
         </ul>
