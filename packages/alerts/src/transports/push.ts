@@ -6,12 +6,15 @@ export function createPushTransport(opts: {
   subject: string;
   publicKey: string;
   privateKey: string;
+  /** Replaceable for tests. The default is web-push, which signs with VAPID and encrypts the payload. */
+  sendNotification?: typeof webpush.sendNotification;
 }): PushTransport {
   webpush.setVapidDetails(opts.subject, opts.publicKey, opts.privateKey);
+  const sendNotification = opts.sendNotification ?? webpush.sendNotification;
   return {
     async send(sub: PushSubscriptionKeys, payload): Promise<SendResult> {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           JSON.stringify(payload),
           { TTL: 3600 },

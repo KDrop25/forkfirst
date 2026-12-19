@@ -24,7 +24,12 @@ export function transportsFromEnv(env: NodeJS.ProcessEnv = process.env): Transpo
       env.RESEND_API_KEY && env.ALERT_FROM_EMAIL
         ? createResendTransport({ apiKey: env.RESEND_API_KEY, from: env.ALERT_FROM_EMAIL })
         : null,
-    telegram: env.TELEGRAM_BOT_TOKEN ? createTelegramTransport({ token: env.TELEGRAM_BOT_TOKEN }) : null,
+    telegram: env.TELEGRAM_BOT_TOKEN
+      ? createTelegramTransport({
+          token: env.TELEGRAM_BOT_TOKEN,
+          apiRoot: env.TELEGRAM_API_ROOT || undefined,
+        })
+      : null,
     push:
       env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT
         ? createPushTransport({

@@ -7,10 +7,12 @@ const MAX_ATTEMPTS = 3;
 /** grammY transport. Spaces sends with the limiter and retries 429 after the time Telegram asks for. */
 export function createTelegramTransport(opts: {
   token: string;
+  /** Bot API base URL. Defaults to api.telegram.org; tests point it at a local fake. */
+  apiRoot?: string;
   limiter?: TelegramLimiter;
   sleep?: (ms: number) => Promise<void>;
 }): TelegramTransport {
-  const api = new Api(opts.token);
+  const api = new Api(opts.token, opts.apiRoot ? { apiRoot: opts.apiRoot } : undefined);
   const limiter = opts.limiter ?? new TelegramLimiter();
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   return {
