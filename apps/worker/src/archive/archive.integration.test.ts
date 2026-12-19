@@ -33,8 +33,10 @@ describe.skipIf(!databaseUrl)("gharchive job (database)", () => {
     db = conn.db;
     close = () => conn.pool.end();
     await runMigrations(db);
+    // Start from the seed alias set. A shared database can hold aliases an admin accepted in an earlier run,
+    // and those would hide the proposals this test expects.
+    await db.execute(sql`TRUNCATE label_alias_proposals, label_aliases RESTART IDENTITY CASCADE`);
     await seedReferenceData(db);
-    await db.execute(sql`TRUNCATE label_alias_proposals RESTART IDENTITY`);
   });
 
   afterAll(async () => {
