@@ -3,7 +3,7 @@
 // It needs DATABASE_URL (the disposable e2e database) and ALERT_LINK_SECRET.
 import { readFileSync } from "node:fs";
 import { buildLinks } from "@forkfirst/alerts";
-import { alertChannels, createDb, telegramLinkCodes, users } from "@forkfirst/db";
+import { alertChannels, createDb, savedFilters, telegramLinkCodes, users } from "@forkfirst/db";
 import { and, eq } from "drizzle-orm";
 
 const { db, pool } = createDb(process.env.DATABASE_URL);
@@ -20,6 +20,26 @@ const shapeChannel = (c) => ({
 });
 
 const ops = {
+  async insertFilter({ userId, name }) {
+    const [row] = await db
+      .insert(savedFilters)
+      .values({
+        userId,
+        name,
+        criteria: { languages: [], frameworks: [], kinds: [], difficulties: [], minStars: 0, minScore: 0 },
+        channels: ["email"],
+        timezone: "UTC",
+      })
+      .returning({ id: savedFilters.id });
+    return { id: row?.id ?? null };
+  },
+  async filterNames({ userId }) {
+    const rows = await db
+      .select({ name: savedFilters.name })
+      .from(savedFilters)
+      .where(eq(savedFilters.userId, userId));
+    return rows.map((r) => r.name);
+  },
   async insertUser({ id, email }) {
     await db.insert(users).values({ id, email, emailVerified: new Date() });
     return {};

@@ -17,7 +17,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       >
         Copy {label}
       </button>
-      <span aria-live="polite" className="text-sm text-success">
+      <span role="status" className="text-sm text-success">
         {copied ? "Copied" : ""}
       </span>
     </span>

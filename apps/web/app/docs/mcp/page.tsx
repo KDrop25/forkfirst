@@ -1,4 +1,5 @@
 import { MCP_SCOPES, type McpScope } from "@forkfirst/mcp";
+import { CodeBlock } from "@/components/CodeBlock";
 import { siteUrl } from "@/lib/env";
 
 export const metadata = { title: "Connect an AI assistant" };
@@ -65,9 +66,7 @@ export default function McpDocsPage() {
           <h2 id="server-h" className="text-xl">
             Server address
           </h2>
-          <pre className="overflow-x-auto rounded-md bg-surface p-4 font-mono text-sm">
-            <code>{server}</code>
-          </pre>
+          <CodeBlock code={server} label="address" />
           <p className="text-sm text-muted">
             Use the Streamable HTTP transport. You sign in with your ForkFirst account when the assistant
             asks.
@@ -105,9 +104,7 @@ export default function McpDocsPage() {
             <p className="text-sm">
               Add the server with one command, then run /mcp in Claude Code to sign in:
             </p>
-            <pre className="overflow-x-auto rounded-md bg-surface p-4 font-mono text-sm">
-              <code>{`claude mcp add --transport http forkfirst ${server}`}</code>
-            </pre>
+            <CodeBlock code={`claude mcp add --transport http forkfirst ${server}`} label="command" />
             <p className="text-sm text-muted">
               Other agents that support remote MCP servers with OAuth work the same way. Give them the server
               address.

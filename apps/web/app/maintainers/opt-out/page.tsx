@@ -1,8 +1,8 @@
 import { Button } from "@/components/Button";
+import { CopyButton } from "@/components/CopyButton";
 import { Field, inputClass } from "@/components/Field";
 import { Notice } from "@/components/Notice";
 import { checkOptOutAction } from "./actions";
-import { CopyButton } from "./CopyButton";
 
 export const dynamic = "force-dynamic";
 
