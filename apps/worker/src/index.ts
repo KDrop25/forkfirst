@@ -2,6 +2,7 @@ import { runMatchJob, transportsFromEnv } from "@forkfirst/alerts";
 import { createDb, runMigrations, seedReferenceData } from "@forkfirst/db";
 import { createGitHubClient } from "@forkfirst/github";
 import { createEventsQueue, EVENTS_QUEUE, type EventsJob } from "@forkfirst/github-app";
+import { loadCatalogue, syncCatalogue } from "@forkfirst/skills";
 import { Queue, Worker } from "bullmq";
 import { gharchiveOnce } from "./archive/job.js";
 import { connectionFromUrl, loadConfig } from "./config.js";
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
   const { db, pool } = createDb(config.databaseUrl);
   await runMigrations(db);
   await seedReferenceData(db);
+  await syncCatalogue(db, loadCatalogue());
 
   const ctx: JobContext = {
     github: createGitHubClient(config.githubToken),

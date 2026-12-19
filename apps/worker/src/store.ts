@@ -1,5 +1,6 @@
 import { issues, labels } from "@forkfirst/db";
 import { fullNameFromRepositoryUrl, labelNames, type SearchIssueItem } from "@forkfirst/github";
+import { loadCatalogue, requiredSkillsFor } from "@forkfirst/skills";
 import { sql } from "drizzle-orm";
 import type { JobContext } from "./context.js";
 import { defaultDifficultyRules, difficultyV2 } from "./difficulty/v2.js";
@@ -8,6 +9,12 @@ import { labelsToKinds } from "./normalize.js";
 import { scoreIssueV1 } from "./score.js";
 
 export const BODY_EXCERPT_CHARS = 500;
+
+let catalogueCache: ReturnType<typeof loadCatalogue> | null = null;
+function skillCatalogue() {
+  catalogueCache ??= loadCatalogue();
+  return catalogueCache.skills;
+}
 
 export type StoreOutcome = "stored" | "skipped-repo" | "skipped-pr" | "skipped-invalid";
 
@@ -52,6 +59,15 @@ export async function storeIssue(
       { kinds, title: item.title, body, bodyLength, repoStars: repo.stars },
       defaultDifficultyRules(),
     ).level,
+    requiredSkills: requiredSkillsFor(
+      {
+        primaryLanguage: repo.primaryLanguage,
+        languages: repo.languages,
+        frameworkHints: repo.frameworkHints,
+        kinds,
+      },
+      skillCatalogue(),
+    ),
     comments: item.comments,
     updatedAt,
     score: scoreIssueV1(
