@@ -16,6 +16,7 @@
     "@forkfirst/alerts": "workspace:*",
     "@forkfirst/db": "workspace:*",
     "@forkfirst/github-app": "workspace:*",
+    "@forkfirst/mcp": "workspace:*",
     "@forkfirst/skills": "workspace:*",
     "bullmq": "^6.7.15",
     "drizzle-orm": "^0.45.4",

@@ -27,6 +27,12 @@ export default async function SettingsLayout({ children }: { children: React.Rea
           Skill profile
         </Link>
         <Link
+          href="/settings/connected-apps"
+          className="whitespace-nowrap py-2 text-ink underline-offset-4 hover:underline"
+        >
+          Connected apps
+        </Link>
+        <Link
           href="/settings/account"
           className="whitespace-nowrap py-2 text-ink underline-offset-4 hover:underline"
         >

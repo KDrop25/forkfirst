@@ -5,6 +5,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const NAV = [
   { href: "/", label: "Issues" },
   { href: "/maintainers/opt-out", label: "Maintainers" },
+  { href: "/docs/mcp", label: "Docs" },
 ];
 
 export async function AppHeader() {
