@@ -154,6 +154,37 @@ pnpm -F @forkfirst/skills test:integration  # skill profiles and the resume priv
 
 The integration test writes to the database it is given (it truncates the poll tables first), so point it at a disposable database. Without `GITHUB_TOKEN` it is skipped and says why.
 
+## Live sends: what to set and how to check
+
+Email, Telegram, browser push, GitHub sign-in and the maintainer App need real credentials. The code paths are tested without them (fake transports, a fake Telegram Bot API and in-process push tests), but a live send can only be checked with your own accounts. Set these in `.env`, then use the checks below.
+
+| Channel | Variables | Check it |
+| --- | --- | --- |
+| Email sign-in and alerts | `RESEND_API_KEY`, `ALERT_FROM_EMAIL` (a sender on a domain you verified in Resend), `ALERT_LINK_SECRET` | Sign in with your address, then Send test alert on a saved filter. The sent message shows in Resend. |
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`. Register the webhook once: `https://api.telegram.org/bot<TOKEN>/setWebhook?url=<SITE_URL>/api/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>` | On Alerts, Connect Telegram, open the link and press Start. The chat shows "Connected." |
+| Browser push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (generate with `npx web-push generate-vapid-keys`) | On Alerts, turn on browser notifications from the site over HTTPS, then Send test alert. |
+| GitHub sign-in | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, `AUTH_SECRET` | Sign in with GitHub. Callback URL is `<SITE_URL>/api/auth/callback/github`. |
+| Maintainer App | `GITHUB_APP_SLUG`, `GITHUB_APP_WEBHOOK_SECRET`, `packages/github-app/manifest.json` | Install the App on a repo you admin, then open `/maintainers`. |
+| Worker polling | `GITHUB_TOKEN` (read-only) | `pnpm -F @forkfirst/worker test:integration` runs a live poll. |
+
+Nothing here sends on its own. A channel without its variables shows "Not set up" and sends nothing.
+
+### Running the test suites
+
+```sh
+pnpm typecheck && pnpm lint && pnpm test                 # unit tests, no services
+E2E_DATABASE_URL=postgres://user:pass@localhost:5432/db pnpm -F @forkfirst/web test:e2e   # Playwright, wipes the DB
+DATABASE_URL=postgres://...  pnpm -F @forkfirst/alerts exec vitest run src/run.db.test.ts   # Postgres integration
+VALKEY_URL=redis://localhost:6379 pnpm -F @forkfirst/mcp exec vitest run --config vitest.integration.config.ts   # shared rate limiter
+```
+
+Use disposable databases. The Postgres and e2e suites truncate or reset their tables.
+
+### Backfill and rate limiting
+
+- `pnpm -F @forkfirst/worker backfill:required-skills` (with `DATABASE_URL`) fills required skills on existing issues. It is resumable and safe to run again.
+- With `VALKEY_URL` set, the MCP call and client-registration limits are shared by every web process. Without it they are counted per process, which is only right for local development.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Good first contributions are label aliases in `packages/db/src/seed.ts` and rules with tests in `apps/worker/src`. Report security issues as described in [SECURITY.md](SECURITY.md).
