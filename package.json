@@ -1,0 +1,23 @@
+{
+  "name": "forkfirst",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ForkFirst finds open GitHub issues people can contribute to. A free public service by Vyska Technologies.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "turbo": "^2",
+    "typescript": "^5.9.0"
+  }
+}
