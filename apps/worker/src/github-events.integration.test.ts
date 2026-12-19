@@ -20,7 +20,9 @@ import { type ParsedEvent, parseWebhook } from "@forkfirst/github-app";
 import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { JobContext } from "./context.js";
+import { deriveIssueFields } from "./derive.js";
 import { applyGitHubEvent } from "./github-events.js";
+import { labelsToKinds } from "./normalize.js";
 import { RequestPacer } from "./pacer.js";
 import { loadAliases } from "./poll.js";
 
@@ -167,6 +169,50 @@ describe.skipIf(!databaseUrl)("GitHub events against Postgres", () => {
   it("removes a deleted label", async () => {
     expect(await applyGitHubEvent(ctx, aliases, sample("label", "label-deleted.json"))).toBe("relabelled");
     expect((await issueRow()).labels).not.toContain("help wanted");
+  });
+
+  it("recomputes difficulty and required skills from the new labels when a label is deleted", async () => {
+    // Start from a stale, deliberately wrong pair so a recompute is visible in the assertions.
+    await db
+      .update(issues)
+      .set({
+        labels: ["good first issue", "bug", "help wanted"],
+        kinds: labelsToKinds(["good first issue", "bug", "help wanted"], aliases),
+        difficulty: 4,
+        requiredSkills: ["stale-skill"],
+      })
+      .where(eq(issues.githubId, BigInt(ISSUE_ID)));
+
+    const event: ParsedEvent = {
+      kind: "label",
+      action: "deleted",
+      label: "bug",
+      previousName: null,
+      repoFullName: "acme/widgets",
+      repoGithubId: REPO_GITHUB_ID,
+      installationId: 5001,
+    };
+    expect(await applyGitHubEvent(ctx, aliases, event)).toBe("relabelled");
+
+    const row = await issueRow();
+    const [repo] = await db
+      .select()
+      .from(repos)
+      .where(eq(repos.githubId, BigInt(REPO_GITHUB_ID)));
+    if (!repo) throw new Error("repo missing");
+    const remaining = ["good first issue", "help wanted"];
+    expect(row.labels).toEqual(remaining);
+    expect(row.kinds).toEqual(labelsToKinds(remaining, aliases));
+    const expected = deriveIssueFields({
+      kinds: labelsToKinds(remaining, aliases),
+      title: row.title,
+      body: row.bodyExcerpt,
+      bodyLength: row.bodyLength,
+      repo,
+    });
+    expect(row.difficulty).toBe(expected.difficulty);
+    expect(row.requiredSkills).toEqual(expected.requiredSkills);
+    expect(row.requiredSkills).not.toEqual(["stale-skill"]);
   });
 
   it("does not run alerts for a repo whose maintainer paused them, and runs them again after unpausing", async () => {
