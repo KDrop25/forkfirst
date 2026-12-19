@@ -48,6 +48,7 @@ export function rateLimitFromError(err: unknown, now: number = Date.now()): GitH
   const e = err as { status?: number; response?: { headers?: Record<string, string | undefined> } };
   if (e.status !== 403 && e.status !== 429) return null;
   const headers = e.response?.headers ?? {};
-  const limited = e.status === 429 || headers["retry-after"] !== undefined || headers["x-ratelimit-remaining"] === "0";
+  const limited =
+    e.status === 429 || headers["retry-after"] !== undefined || headers["x-ratelimit-remaining"] === "0";
   return limited ? new GitHubRateLimitError(e.status, retryAfterFromHeaders(headers, now)) : null;
 }

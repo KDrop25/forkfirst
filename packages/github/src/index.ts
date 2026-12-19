@@ -6,17 +6,11 @@ export {
   retryAfterFromHeaders,
 } from "./rate-limit.js";
 export {
-  buildIssueSearchQuery,
-  fullNameFromRepositoryUrl,
-  labelNames,
-  type SearchIssueItem,
-} from "./search.js";
-export {
   chunk,
   fetchLiveIssueStates,
-  retireReason,
-  RECHECK_BATCH_SIZE,
   type IssueLiveState,
+  RECHECK_BATCH_SIZE,
+  retireReason,
 } from "./recheck.js";
 export {
   fetchRepoSnapshot,
@@ -24,3 +18,9 @@ export {
   isEligible,
   type RepoSnapshot,
 } from "./repo.js";
+export {
+  buildIssueSearchQuery,
+  fullNameFromRepositoryUrl,
+  labelNames,
+  type SearchIssueItem,
+} from "./search.js";

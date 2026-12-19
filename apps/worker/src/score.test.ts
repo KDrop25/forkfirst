@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { scoreIssueV1 } from "./score.js";
-import { RequestPacer } from "./pacer.js";
 import { retireReason } from "@forkfirst/github";
+import { describe, expect, it } from "vitest";
+import { RequestPacer } from "./pacer.js";
+import { scoreIssueV1 } from "./score.js";
 
 const now = new Date("2026-12-19T12:00:00Z");
 const day = 86_400_000;
@@ -30,7 +30,9 @@ describe("scoreIssueV1", () => {
   });
 
   it("decays repo activity to zero after 30 days and to zero when never pushed", () => {
-    expect(scoreIssueV1({ ...fresh, pushedAt: new Date(now.getTime() - 30 * day) }, now).repoActivity).toBe(0);
+    expect(scoreIssueV1({ ...fresh, pushedAt: new Date(now.getTime() - 30 * day) }, now).repoActivity).toBe(
+      0,
+    );
     expect(scoreIssueV1({ ...fresh, pushedAt: null }, now).repoActivity).toBe(0);
   });
 
@@ -48,7 +50,7 @@ describe("scoreIssueV1", () => {
   });
 
   it("keeps the total between 0 and 100", () => {
-    const s = scoreIssueV1({ ...fresh, body: "- [x] a\n```\n" + "x".repeat(900), bodyLength: 900 }, now);
+    const s = scoreIssueV1({ ...fresh, body: `- [x] a\n\`\`\`\n${"x".repeat(900)}`, bodyLength: 900 }, now);
     expect(s.total).toBe(100);
   });
 });
@@ -57,10 +59,14 @@ describe("RequestPacer", () => {
   it("spaces requests by the minimum interval and pauses for a window", async () => {
     let t = 1_000;
     const slept: number[] = [];
-    const pacer = new RequestPacer(2_500, () => t, async (ms) => {
-      slept.push(ms);
-      t += ms;
-    });
+    const pacer = new RequestPacer(
+      2_500,
+      () => t,
+      async (ms) => {
+        slept.push(ms);
+        t += ms;
+      },
+    );
     await pacer.wait();
     await pacer.wait();
     expect(slept).toEqual([2_500]);
@@ -72,7 +78,7 @@ describe("RequestPacer", () => {
   });
 
   it("pauses until the reset time when remaining quota is nearly empty", () => {
-    let t = 1_000_000;
+    const t = 1_000_000;
     const pacer = new RequestPacer(2_500, () => t);
     pacer.observe({ "x-ratelimit-remaining": "1", "x-ratelimit-reset": String(Math.floor(t / 1000) + 60) });
     expect(pacer.isPaused()).toBe(true);

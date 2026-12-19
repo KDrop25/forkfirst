@@ -27,17 +27,14 @@ query ForkFirstRecheck($ids: [ID!]!) {
 
 interface RecheckResponse {
   rateLimit: { remaining: number; resetAt: string; cost: number };
-  nodes: Array<
-    | null
-    | {
-        __typename: string;
-        id?: string;
-        state?: string;
-        locked?: boolean;
-        assignees?: { totalCount: number };
-        closedByPullRequestsReferences?: { totalCount: number };
-      }
-  >;
+  nodes: Array<null | {
+    __typename: string;
+    id?: string;
+    state?: string;
+    locked?: boolean;
+    assignees?: { totalCount: number };
+    closedByPullRequestsReferences?: { totalCount: number };
+  }>;
 }
 
 /** Splits node ids into GraphQL-sized batches. */
@@ -64,7 +61,7 @@ export async function fetchLiveIssueStates(
     remaining = data.rateLimit.remaining;
     resetAt = data.rateLimit.resetAt;
     for (const node of data.nodes) {
-      if (!node || node.__typename !== "Issue" || !node.id) continue;
+      if (node?.__typename !== "Issue" || !node.id) continue;
       states.push({
         nodeId: node.id,
         state: node.state ?? "CLOSED",

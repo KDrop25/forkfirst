@@ -1,9 +1,9 @@
+import { createDb, type Db, issues, runMigrations, seedReferenceData } from "@forkfirst/db";
+import { createGitHubClient } from "@forkfirst/github";
 import { count, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createDb, issues, runMigrations, seedReferenceData, type Db } from "@forkfirst/db";
-import { createGitHubClient } from "@forkfirst/github";
-import { RequestPacer } from "./pacer.js";
 import type { JobContext } from "./context.js";
+import { RequestPacer } from "./pacer.js";
 import { loadAliases, pollOnce } from "./poll.js";
 
 /**

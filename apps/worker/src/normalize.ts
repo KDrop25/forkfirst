@@ -1,6 +1,10 @@
 /** Lower-cases a label and turns spaces and underscores into dashes: "Good First_Issue" -> "good-first-issue". */
 export function normalizeLabelKey(name: string): string {
-  return name.trim().toLowerCase().replace(/[\s_]+/g, "-").replace(/-+/g, "-");
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-");
 }
 
 /** Maps raw label names to the distinct kinds they point at. Unknown labels are ignored. */

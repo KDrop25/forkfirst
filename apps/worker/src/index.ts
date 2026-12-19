@@ -1,6 +1,6 @@
-import { Queue, Worker } from "bullmq";
 import { createDb, runMigrations, seedReferenceData } from "@forkfirst/db";
 import { createGitHubClient } from "@forkfirst/github";
+import { Queue, Worker } from "bullmq";
 import { connectionFromUrl, loadConfig } from "./config.js";
 import { consoleLogger, type JobContext } from "./context.js";
 import { RequestPacer } from "./pacer.js";

@@ -1,17 +1,17 @@
 import {
   bigint,
+  bigserial,
   boolean,
   index,
   integer,
   jsonb,
   pgTable,
   real,
+  serial,
   smallint,
   text,
   timestamp,
   uniqueIndex,
-  bigserial,
-  serial,
 } from "drizzle-orm/pg-core";
 
 export type StringList = string[];

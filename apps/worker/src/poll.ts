@@ -1,10 +1,6 @@
-import { eq } from "drizzle-orm";
 import { labelAliases, pollState } from "@forkfirst/db";
-import {
-  buildIssueSearchQuery,
-  rateLimitFromError,
-  type SearchIssueItem,
-} from "@forkfirst/github";
+import { buildIssueSearchQuery, rateLimitFromError, type SearchIssueItem } from "@forkfirst/github";
+import { eq } from "drizzle-orm";
 import type { JobContext } from "./context.js";
 import { storeIssue } from "./store.js";
 

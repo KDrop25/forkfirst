@@ -31,7 +31,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error("SEARCH_REQUESTS_PER_MINUTE must be between 1 and 25");
   }
   const labels = env.POLL_LABELS
-    ? env.POLL_LABELS.split(",").map((s) => s.trim()).filter(Boolean)
+    ? env.POLL_LABELS.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
     : DEFAULT_POLL_LABELS;
   const level = (env.LOG_LEVEL ?? "info") as Config["logLevel"];
   return {
@@ -56,4 +58,3 @@ export function connectionFromUrl(url: string): ConnectionOptions {
     maxRetriesPerRequest: null,
   };
 }
-

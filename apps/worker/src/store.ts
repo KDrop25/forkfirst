@@ -1,10 +1,10 @@
-import { sql } from "drizzle-orm";
 import { issues, labels } from "@forkfirst/db";
 import { fullNameFromRepositoryUrl, labelNames, type SearchIssueItem } from "@forkfirst/github";
-import { difficultyV1, labelsToKinds } from "./normalize.js";
-import { scoreIssueV1 } from "./score.js";
+import { sql } from "drizzle-orm";
 import type { JobContext } from "./context.js";
 import { getRepo } from "./enrich.js";
+import { difficultyV1, labelsToKinds } from "./normalize.js";
+import { scoreIssueV1 } from "./score.js";
 
 export const BODY_EXCERPT_CHARS = 500;
 
@@ -24,7 +24,7 @@ export async function storeIssue(
   if (!fullName) return "skipped-invalid";
 
   const repo = await getRepo(ctx, fullName);
-  if (!repo || !repo.eligible) return "skipped-repo";
+  if (!repo?.eligible) return "skipped-repo";
 
   const names = labelNames(item);
   const kinds = labelsToKinds(names, aliases);
@@ -50,7 +50,10 @@ export async function storeIssue(
     difficulty: difficultyV1({ kinds, title: item.title, body, bodyLength }),
     comments: item.comments,
     updatedAt,
-    score: scoreIssueV1({ updatedAt, pushedAt: repo.pushedAt, body, bodyLength, comments: item.comments }, now).total,
+    score: scoreIssueV1(
+      { updatedAt, pushedAt: repo.pushedAt, body, bodyLength, comments: item.comments },
+      now,
+    ).total,
   };
 
   await ctx.db

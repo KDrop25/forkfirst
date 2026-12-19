@@ -77,13 +77,12 @@ export async function fetchRepoSnapshot(
   const [owner, name] = fullName.split("/");
   if (!owner || !name) return null;
 
-  let meta;
-  try {
-    ({ data: meta } = await github.rest.repos.get({ owner, repo: name }));
-  } catch (err) {
+  const response = await github.rest.repos.get({ owner, repo: name }).catch((err: unknown) => {
     if ((err as { status?: number }).status === 404) return null;
     throw err;
-  }
+  });
+  if (!response) return null;
+  const meta = response.data;
 
   const { data: langBytes } = await github.rest.repos.listLanguages({ owner, repo: name });
   const { data: root } = await github.rest.repos.getContent({ owner, repo: name, path: "" });
@@ -97,7 +96,7 @@ export async function fetchRepoSnapshot(
   }
   if (names.has("package.json")) {
     const pkgHints = await readPackageJsonHints(github, owner, name);
-    pkgHints.forEach((h) => hints.add(h));
+    for (const h of pkgHints) hints.add(h);
   }
 
   const snapshot: RepoSnapshot = {

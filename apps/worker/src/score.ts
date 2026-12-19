@@ -32,7 +32,9 @@ export function scoreIssueV1(input: ScoreInput, now: Date): ScoreBreakdown {
   const ageDays = (now.getTime() - input.updatedAt.getTime()) / DAY_MS;
   const freshness = 30 * clamp01(1 - ageDays / 14);
 
-  const pushDays = input.pushedAt ? (now.getTime() - input.pushedAt.getTime()) / DAY_MS : Number.POSITIVE_INFINITY;
+  const pushDays = input.pushedAt
+    ? (now.getTime() - input.pushedAt.getTime()) / DAY_MS
+    : Number.POSITIVE_INFINITY;
   const repoActivity = 20 * clamp01(1 - pushDays / 30);
 
   const lengthPoints = 20 * clamp01(input.bodyLength / 500);
