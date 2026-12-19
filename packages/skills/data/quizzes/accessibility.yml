@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: accessibility
+questions:
+  - { id: a11y-001, difficulty: 1, prompt: "What is the purpose of alt text on an informative image?", options: ["It describes the image's content or purpose for people who cannot see it", "It makes the image load faster", "It sets the file name of the image", "It only improves search ranking"], answer: 0 }
+  - { id: a11y-002, difficulty: 1, prompt: "Which element should be used for a control that navigates to another page?", options: ["An a element with an href", "A div with an onclick handler", "A span with role button", "An img element"], answer: 0 }
+  - { id: a11y-003, difficulty: 1, prompt: "What does a visible focus indicator help with?", options: ["Keyboard users can see which element is active", "Printing the page", "Loading speed", "Search ranking"], answer: 0 }
+  - { id: a11y-004, difficulty: 2, prompt: "What is the WCAG 2.2 AA minimum contrast ratio for normal body text?", options: ["3:1", "4.5:1", "7:1", "2:1"], answer: 1 }
+  - { id: a11y-005, difficulty: 2, prompt: "Why should a form field have a visible label, not only a placeholder?", options: ["Placeholders disappear when typing and are often low contrast", "Placeholders are not allowed in HTML", "Labels make forms submit faster", "Labels are only for screen readers"], answer: 0 }
+  - { id: a11y-006, difficulty: 2, prompt: "What does aria-live do?", options: ["Announces changes in a region to assistive technology", "Makes content refresh automatically", "Changes colours in dark mode", "Plays audio cues"], answer: 0 }
+  - { id: a11y-007, difficulty: 2, prompt: "Which is the correct way to make a custom dialog accessible?", options: ["Label it, move focus into it, keep focus inside while open, close on Escape and return focus to the trigger", "Add a high z-index and nothing else", "Use a div with a click handler only", "Hide the background with opacity"], answer: 0 }
+  - { id: a11y-008, difficulty: 3, prompt: "What is the reason for a skip link at the top of a page?", options: ["Keyboard users can jump past repeated navigation to the main content", "It speeds up the page", "It hides the header", "It is a required analytics tag"], answer: 0 }
+  - { id: a11y-009, difficulty: 3, prompt: "Why should colour not be the only way to show an error?", options: ["Some people cannot tell the colours apart, so the error also needs text or an icon", "Colour is banned by WCAG", "Red text is slower to read", "Browsers ignore coloured errors"], answer: 0 }
+  - { id: a11y-010, difficulty: 3, prompt: "What does the prefers-reduced-motion media query let you do?", options: ["Detect that the user asked for less motion, and remove movement from animations", "Turn off all JavaScript", "Force animations on", "Disable focus rings"], answer: 0 }
+  - { id: a11y-011, difficulty: 4, prompt: "Why avoid positive tabindex values?", options: ["They create a focus order that differs from the visual order and is hard to maintain", "They are invalid HTML", "They disable screen readers", "They make the page load slower"], answer: 0 }

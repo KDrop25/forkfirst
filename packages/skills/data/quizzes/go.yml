@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: go
+questions:
+  - { id: go-001, difficulty: 1, prompt: "What does := do in Go?", options: ["Declares and initialises a variable, inferring its type", "Compares two values", "Declares a constant", "Imports a package"], answer: 0 }
+  - { id: go-002, difficulty: 1, prompt: "Which keyword starts a goroutine?", options: ["async", "go", "spawn", "thread"], answer: 1 }
+  - { id: go-003, difficulty: 1, prompt: "What does len return for a slice?", options: ["Its capacity", "The number of elements it holds", "The number of bytes in its backing array", "The size of the slice header in memory"], answer: 1 }
+  - { id: go-004, difficulty: 2, prompt: "What happens when you read from a nil map?", options: ["It panics", "It returns the zero value for the element type", "It creates the key", "It returns an error value"], answer: 1 }
+  - { id: go-005, difficulty: 2, prompt: "Which statement about defer is true?", options: ["Deferred calls run when the surrounding function returns, last in first out", "Deferred calls run at the end of the program", "defer runs its call immediately in a new goroutine", "defer can be used only once per file"], answer: 0 }
+  - { id: go-006, difficulty: 2, prompt: "Which is the usual Go error convention?", options: ["Functions return the error as the last value, and callers check err != nil", "Functions throw exceptions that must be caught", "Errors are returned as the first value", "Errors are stored in a global variable"], answer: 0 }
+  - { id: go-007, difficulty: 2, prompt: "What is the zero value of a string in Go?", options: ["nil", "An empty string", "\"0\"", "\"null\""], answer: 1 }
+  - { id: go-008, difficulty: 3, prompt: "What does a send on an unbuffered channel do when no goroutine is receiving?", options: ["It blocks until a receiver is ready", "It drops the value", "It panics immediately", "It stores the value forever"], answer: 0 }
+  - { id: go-009, difficulty: 3, prompt: "What does sync.WaitGroup do?", options: ["Waits for a set of goroutines to finish", "Limits how many goroutines run", "Locks a mutex", "Sends messages between goroutines"], answer: 0 }
+  - { id: go-010, difficulty: 3, prompt: "After append grows a slice beyond its capacity, what is true?", options: ["The slice always shares the original backing array", "Go may allocate a larger backing array, so the new slice may no longer share memory with the old one", "append fails with an error", "The old slice is resized in place"], answer: 1 }
+  - { id: go-011, difficulty: 4, prompt: "Why does a data race need care even when only one goroutine writes?", options: ["Readers may see partial or stale values unless the access is synchronised", "Go forbids writes from goroutines", "The compiler rejects racy programs", "It does not: one writer is always safe"], answer: 0 }

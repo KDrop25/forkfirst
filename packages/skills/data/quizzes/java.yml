@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: java
+questions:
+  - { id: jv-001, difficulty: 1, prompt: "Which keyword stops a class from being subclassed?", options: ["static", "final", "abstract", "private"], answer: 1 }
+  - { id: jv-002, difficulty: 1, prompt: "What is the entry point signature of a Java program?", options: ["public static void main(String[] args)", "public void main()", "static main(String args)", "public int start()"], answer: 0 }
+  - { id: jv-003, difficulty: 1, prompt: "What does String.equals compare?", options: ["Object identity", "The character contents", "The length only", "The hash codes only"], answer: 1 }
+  - { id: jv-004, difficulty: 2, prompt: "Which collection keeps insertion order and disallows duplicates?", options: ["ArrayList", "LinkedHashSet", "HashMap", "PriorityQueue"], answer: 1 }
+  - { id: jv-005, difficulty: 2, prompt: "What must a method do with a checked exception it can throw?", options: ["Catch it or declare it in its throws clause", "Ignore it, since the compiler only warns", "Rethrow it as an unchecked error", "Nothing, checked exceptions are optional"], answer: 0 }
+  - { id: jv-006, difficulty: 2, prompt: "What does try-with-resources do?", options: ["Closes the resources declared in the try header automatically", "Retries the block on failure", "Locks each resource", "Runs the block on a new thread"], answer: 0 }
+  - { id: jv-007, difficulty: 2, prompt: "What is the main difference between an abstract class and an interface in modern Java?", options: ["A class can extend one abstract class but implement many interfaces", "Interfaces can hold instance fields", "Abstract classes cannot have constructors", "Interfaces cannot declare any methods"], answer: 0 }
+  - { id: jv-008, difficulty: 3, prompt: "Why must equals and hashCode be overridden together?", options: ["Equal objects must return the same hashCode, or hash-based collections misbehave", "hashCode must return a unique value per object", "equals is removed otherwise", "They are unrelated"], answer: 0 }
+  - { id: jv-009, difficulty: 3, prompt: "What does Optional.map do?", options: ["Applies a function when a value is present, returning an Optional of the result", "Unwraps the value and throws if it is empty", "Converts the Optional into a list", "Forces a value to be present"], answer: 0 }
+  - { id: jv-010, difficulty: 3, prompt: "What is a record in Java 16 and later?", options: ["A concise immutable data carrier with generated accessors, equals and hashCode", "A mutable database row", "A thread-safe list", "An annotation"], answer: 0 }
+  - { id: jv-011, difficulty: 4, prompt: "What does a virtual thread (Java 21) mainly help with?", options: ["CPU-bound arithmetic", "Many concurrent blocking I/O tasks, since blocking a virtual thread does not block an OS thread", "Garbage collection pauses", "Compile time"], answer: 1 }

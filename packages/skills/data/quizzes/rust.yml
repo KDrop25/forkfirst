@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: rust
+questions:
+  - { id: rs-001, difficulty: 1, prompt: "Is a variable in Rust mutable by default?", options: ["Yes", "No, you opt in with mut", "Only integers are mutable", "It depends on a compiler flag"], answer: 1 }
+  - { id: rs-002, difficulty: 1, prompt: "Which macro prints formatted text to standard output with a trailing newline?", options: ["println!", "console_log!", "echo!", "output!"], answer: 0 }
+  - { id: rs-003, difficulty: 1, prompt: "What does Option<T> represent?", options: ["A value that may be present (Some) or absent (None)", "A value that is always present", "A thrown exception", "A pointer to a heap allocation"], answer: 0 }
+  - { id: rs-004, difficulty: 2, prompt: "What does the borrow checker enforce?", options: ["References never outlive the data they point to, and mutable access is exclusive", "All memory is garbage-collected", "Every function is pure", "No code runs in parallel"], answer: 0 }
+  - { id: rs-005, difficulty: 2, prompt: "What is the difference between &T and &mut T?", options: ["&T is an exclusive mutable borrow and &mut T is a shared borrow", "&T is a shared, read-only borrow; &mut T is an exclusive, mutable borrow", "They are identical", "&T owns the data"], answer: 1 }
+  - { id: rs-006, difficulty: 2, prompt: "What does the ? operator do to a Result?", options: ["Panics on Err", "Returns the Err early from the function, or unwraps the Ok value", "Converts the Result into an Option", "Ignores the error"], answer: 1 }
+  - { id: rs-007, difficulty: 2, prompt: "Which trait must a type implement to be printed with {:?}?", options: ["Debug", "Display", "Clone", "Copy"], answer: 0 }
+  - { id: rs-008, difficulty: 3, prompt: "How does Copy differ from Clone?", options: ["Copy is an implicit bitwise copy for simple types; Clone is an explicit duplicate that may be expensive", "Clone is only for integers", "They are the same trait under two names", "Copy calls the destructor"], answer: 0 }
+  - { id: rs-009, difficulty: 3, prompt: "What does Arc<T> add over Rc<T>?", options: ["Mutable access without a lock", "Thread-safe reference counting, so it can be shared across threads", "Automatic cycle collection", "A larger size limit"], answer: 1 }
+  - { id: rs-010, difficulty: 3, prompt: "Which statement about lifetimes is correct?", options: ["They change the runtime behaviour of references", "They are compile-time annotations that describe how long references are valid, and the compiler checks them", "They are required on every function", "They allocate extra memory"], answer: 1 }
+  - { id: rs-011, difficulty: 4, prompt: "Why might async code need Pin?", options: ["To keep a value at a fixed memory address, which a future may need when it holds references into itself", "To lock a mutex", "To pin a thread to a CPU core", "To fix the type of an enum"], answer: 0 }

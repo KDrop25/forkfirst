@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: testing
+questions:
+  - { id: tt-001, difficulty: 1, prompt: "What does a unit test check?", options: ["A single unit of code in isolation", "The whole deployed system", "Network latency", "The visual layout"], answer: 0 }
+  - { id: tt-002, difficulty: 1, prompt: "What is a test double that returns fixed answers in place of a real dependency called?", options: ["A stub", "A commit", "A linter", "A coverage report"], answer: 0 }
+  - { id: tt-003, difficulty: 1, prompt: "In test-driven development, what does a new test failing before the fix prove?", options: ["The test actually detects the bug", "The fix is complete", "The code is fast", "Coverage has gone up"], answer: 0 }
+  - { id: tt-004, difficulty: 2, prompt: "What makes a test flaky?", options: ["It depends on timing, shared state or test order, so it sometimes passes and sometimes fails", "It always fails", "It has too many assertions", "It runs too quickly"], answer: 0 }
+  - { id: tt-005, difficulty: 2, prompt: "Why avoid a fixed sleep such as sleep(2000) in an end-to-end test?", options: ["It is slow and still racy; waiting for a condition is more reliable", "sleep is not supported in test runners", "It breaks the browser", "It hides console errors"], answer: 0 }
+  - { id: tt-006, difficulty: 2, prompt: "What is an integration test?", options: ["A test that checks several components together, such as code and a real database", "A test of one function with no dependencies", "A manual exploratory session", "A load test"], answer: 0 }
+  - { id: tt-007, difficulty: 2, prompt: "What does code coverage measure?", options: ["The share of lines or branches run by the test suite", "How many bugs remain", "How well the tests are written", "The speed of the build"], answer: 0 }
+  - { id: tt-008, difficulty: 3, prompt: "Why fix the clock or random seed in tests of time-dependent code?", options: ["So results are deterministic and do not change between runs", "Because clocks are not allowed in code", "To run tests in parallel", "To skip assertions"], answer: 0 }
+  - { id: tt-009, difficulty: 3, prompt: "What does verifying a mock's call (for example, expecting a call with given arguments) check?", options: ["That an interaction happened as expected", "Only the return value", "The speed of the code", "The output format"], answer: 0 }
+  - { id: tt-010, difficulty: 3, prompt: "What does a snapshot test protect against?", options: ["Unintended changes to output, which must be reviewed when the snapshot is updated", "Runtime crashes", "Slow queries", "Missing types"], answer: 0 }
+  - { id: tt-011, difficulty: 4, prompt: "Why can a test with too few assertions pass when the code is wrong?", options: ["It may run the code without checking the outcome, so wrong results go unnoticed", "Tests always fail when assertions are missing", "Runners count assertions to decide speed", "Assertions are optional in every framework"], answer: 0 }

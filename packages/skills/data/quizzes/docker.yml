@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: docker
+questions:
+  - { id: dk-001, difficulty: 1, prompt: "What is a container image?", options: ["A read-only template that containers are started from", "A running process", "A virtual machine with its own kernel", "A network interface"], answer: 0 }
+  - { id: dk-002, difficulty: 1, prompt: "Which Dockerfile instruction sets the base image?", options: ["RUN", "FROM", "COPY", "EXPOSE"], answer: 1 }
+  - { id: dk-003, difficulty: 1, prompt: "What does docker run -p 8080:80 do?", options: ["Maps host port 8080 to container port 80", "Maps container port 8080 to host port 80", "Runs 8080 processes inside the container", "Opens port 80 to the public internet only"], answer: 0 }
+  - { id: dk-004, difficulty: 2, prompt: "Why copy the dependency manifest before the rest of the source in a Dockerfile?", options: ["So the dependency install layer stays cached when only source code changes", "Because COPY must run first", "To make the image smaller", "To encrypt the manifest"], answer: 0 }
+  - { id: dk-005, difficulty: 2, prompt: "What does a multi-stage build achieve?", options: ["A smaller final image, by copying only build outputs into a clean runtime stage", "Running several containers at once", "Automatic scaling", "Parallel builds across several hosts"], answer: 0 }
+  - { id: dk-006, difficulty: 2, prompt: "What is the difference between ENTRYPOINT and CMD?", options: ["ENTRYPOINT is the fixed executable; CMD supplies default arguments that can be overridden", "They are identical", "CMD runs at build time, ENTRYPOINT at run time", "ENTRYPOINT is only for Windows images"], answer: 0 }
+  - { id: dk-007, difficulty: 2, prompt: "Why should a container avoid running its process as root?", options: ["A compromised process then has fewer privileges to do harm on the host", "Root is not allowed in containers at all", "Root makes images slower", "It changes the image tag"], answer: 0 }
+  - { id: dk-008, difficulty: 3, prompt: "What does a named volume give you that the container's writable layer does not?", options: ["Data that survives the container being removed and can be shared", "Faster CPU", "Automatic cloud backups", "Read-only files"], answer: 0 }
+  - { id: dk-009, difficulty: 3, prompt: "What does a .dockerignore file do?", options: ["Excludes listed files from the build context sent to the daemon", "Ignores errors in RUN lines", "Blocks network access", "Hides images from docker images"], answer: 0 }
+  - { id: dk-010, difficulty: 3, prompt: "What does docker compose up do by default?", options: ["Creates and starts the services defined in the compose file", "Deletes all volumes", "Pushes images to a registry", "Restarts the host machine"], answer: 0 }
+  - { id: dk-011, difficulty: 4, prompt: "Why pin a base image version such as node:24 rather than node:latest?", options: ["Builds stay reproducible, because latest can change under you", "latest is not allowed in Dockerfiles", "Pinned images run faster", "Pinned tags skip the build cache"], answer: 0 }

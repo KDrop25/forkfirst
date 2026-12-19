@@ -1,0 +1,17 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: javascript
+questions:
+  - { id: js-001, difficulty: 1, prompt: "Which operator checks strict equality without type coercion?", options: ["==", "===", "=", "is"], answer: 1 }
+  - { id: js-002, difficulty: 1, prompt: "What does typeof null return?", options: ["\"null\"", "\"object\"", "\"undefined\"", "\"NaN\""], answer: 1 }
+  - { id: js-003, difficulty: 1, prompt: "Which method adds an element to the end of an array and returns the new length?", options: ["unshift", "push", "pop", "shift"], answer: 1 }
+  - { id: js-004, difficulty: 2, prompt: "What does const guarantee about an object assigned to it?", options: ["The object cannot be mutated", "The binding cannot be reassigned, though the object's properties can still change", "The object is frozen", "The object is copied on each read"], answer: 1 }
+  - { id: js-005, difficulty: 2, prompt: "What is the value of [1, 2, 3].map(n => n * 2)?", options: ["[2, 4, 6]", "6", "[1, 2, 3, 2, 4, 6]", "undefined"], answer: 0 }
+  - { id: js-006, difficulty: 2, prompt: "In the event loop, when do Promise callbacks (.then) run compared with a setTimeout callback of 0 ms?", options: ["Before any timer callback", "After the current synchronous code, from the microtask queue, before the next timer", "Never, if a timer is pending", "At the same time, on a parallel thread"], answer: 1 }
+  - { id: js-007, difficulty: 2, prompt: "What does Array.prototype.filter return?", options: ["The first matching element", "A new array of the elements for which the callback returned true", "A boolean", "The original array, modified in place"], answer: 1 }
+  - { id: js-008, difficulty: 3, prompt: "What does an arrow function do with this?", options: ["It binds this at call time, like a regular function", "It has no own this and uses the this of the enclosing scope", "It always binds this to the global object", "It always binds this to undefined"], answer: 1 }
+  - { id: js-009, difficulty: 3, prompt: "Given let x = 1; { let x = 2; } and then console.log(x) outside the block, what prints?", options: ["1", "2", "undefined", "A ReferenceError"], answer: 0 }
+  - { id: js-010, difficulty: 3, prompt: "Which statement about Object.freeze is true?", options: ["It makes nested objects immutable too", "It stops adding, removing and reassigning the object's own properties, one level deep only", "It deep-copies the object", "It turns the object into a Map"], answer: 1 }
+  - { id: js-011, difficulty: 4, prompt: "What does await do inside an async function when the awaited promise rejects?", options: ["It returns undefined silently", "It throws the rejection reason at that point, which try/catch can handle", "It retries the promise", "It resolves to the Error object"], answer: 1 }
+  - { id: js-012, difficulty: 4, prompt: "Which statement about Promise.allSettled is correct?", options: ["It rejects as soon as any promise rejects", "It waits for every promise and reports each result as fulfilled or rejected", "It accepts only non-promise values", "It cancels the other promises when one fails"], answer: 1 }

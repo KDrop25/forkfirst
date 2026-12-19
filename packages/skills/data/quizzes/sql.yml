@@ -1,0 +1,16 @@
+# Quiz questions for one skill. Add questions by appending an entry with a new id.
+# id: unique across all quiz files, prefix with the skill. difficulty: 1 to 4 (the level the question tests).
+# answer: zero-based index into options. Keep 4 options, one correct answer.
+skill: sql
+questions:
+  - { id: sq-001, difficulty: 1, prompt: "Which clause filters rows before grouping?", options: ["HAVING", "WHERE", "ORDER BY", "LIMIT"], answer: 1 }
+  - { id: sq-002, difficulty: 1, prompt: "What does an INNER JOIN return?", options: ["Only rows that have matches in both tables", "All rows from the left table", "All rows from both tables", "The full cross product"], answer: 0 }
+  - { id: sq-003, difficulty: 1, prompt: "Which statement deletes the table itself, including its structure?", options: ["TRUNCATE", "DROP TABLE", "DELETE FROM", "ALTER TABLE"], answer: 1 }
+  - { id: sq-004, difficulty: 2, prompt: "How do COUNT(*) and COUNT(column) differ?", options: ["COUNT(*) counts rows; COUNT(column) counts the non-NULL values in that column", "They are identical", "COUNT(column) counts distinct values only", "COUNT(*) skips rows with NULLs"], answer: 0 }
+  - { id: sq-005, difficulty: 2, prompt: "What is an index mainly for?", options: ["Speeding up lookups and sorts on the indexed columns, at the cost of extra writes and storage", "Keeping the table physically sorted forever", "Storing backups", "Encrypting a column"], answer: 0 }
+  - { id: sq-006, difficulty: 2, prompt: "What does a LEFT JOIN do with a left-table row that has no match?", options: ["Drops it", "Keeps it, with NULLs in the right-table columns", "Duplicates it", "Raises an error"], answer: 1 }
+  - { id: sq-007, difficulty: 2, prompt: "Why use parameterised queries?", options: ["They keep data separate from the SQL text, which prevents SQL injection", "They always make queries faster", "They remove the need for indexes", "They let one query span several databases"], answer: 0 }
+  - { id: sq-008, difficulty: 3, prompt: "Which anomaly does READ COMMITTED prevent?", options: ["Dirty reads", "Non-repeatable reads", "Phantom reads", "Write skew"], answer: 0 }
+  - { id: sq-009, difficulty: 3, prompt: "What does ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary) do?", options: ["Collapses each department into one row", "Numbers the rows within each department without collapsing them", "Deletes duplicate rows", "Sorts the whole table only"], answer: 1 }
+  - { id: sq-010, difficulty: 3, prompt: "What is a common table expression (WITH clause) for?", options: ["Naming an intermediate result so the query can refer to it", "Creating a permanent table", "Storing a stored procedure", "Locking the table"], answer: 0 }
+  - { id: sq-011, difficulty: 4, prompt: "Why can NOT IN give surprising results when the subquery returns NULL?", options: ["x NOT IN (..., NULL) is unknown for every row, so no rows pass the filter", "NOT IN never works with NULLs", "NULLs are converted to zero first", "It is a syntax error"], answer: 0 }
