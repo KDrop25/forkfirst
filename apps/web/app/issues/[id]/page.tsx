@@ -54,6 +54,7 @@ export default async function IssuePage({
       frameworks: repos.frameworkHints,
       stars: repos.stars,
       optedOut: repos.optedOut,
+      qualityScore: repos.qualityScore,
     })
     .from(issues)
     .innerJoin(repos, eq(repos.id, issues.repoId))
@@ -129,6 +130,16 @@ export default async function IssuePage({
             </span>
           </dt>
           <dd className="num">{Math.round(row.score)}</dd>
+        </div>
+        <div>
+          <dt className="text-muted">
+            <span title="How responsive the repo has been: time to a first maintainer reply, merged pull requests from first-time contributors, and a recent release. Higher is better.">
+              Repo quality
+            </span>
+          </dt>
+          <dd className="num">
+            {row.qualityScore === null ? "Not measured yet" : `${Math.round(row.qualityScore)} of 100`}
+          </dd>
         </div>
         <div>
           <dt className="text-muted">Last activity</dt>
