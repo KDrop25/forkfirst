@@ -11,7 +11,7 @@ import {
   savedFilters,
   users,
 } from "@forkfirst/db";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ALERT_CAP_DEFAULT } from "./cap.js";
 import { runMatchJob } from "./run.js";
@@ -153,5 +153,60 @@ describe.skipIf(!DATABASE_URL)("runMatchJob against Postgres", () => {
     expect(rows.length).toBe(cap);
     expect(rows.filter((r) => r.status === "sent").length).toBe(cap);
     expect(userSet.length).toBe(30);
+  });
+
+  it("holds an hourly digest until its slot, then sends both issues in one message", async () => {
+    const userId = await makeUser(40);
+    // Replace the instant filter from makeUser with an hourly digest.
+    await db.delete(savedFilters).where(eq(savedFilters.userId, userId));
+    await db.insert(savedFilters).values({
+      userId,
+      name: "hourly digest",
+      criteria: { languages: [LANG], frameworks: [], kinds: [], difficulties: [], minStars: 0, minScore: 0 },
+      deliveryMode: "hourly",
+      channels: ["email"],
+      timezone: "UTC",
+    });
+    const issueA = await makeIssue(41);
+    const issueB = await makeIssue(42);
+    const transports = createFakeTransports({ outboxFile: outbox });
+    const base = {
+      db,
+      transports,
+      siteUrl: "https://forkfirst.example",
+      linkSecret: "integration-test-secret-0123",
+    };
+    const mineOut = () =>
+      readFileSync(outbox, "utf8")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l))
+        .filter((m) => m.to === `${userId}@example.test`);
+
+    const start = new Date();
+    await runMatchJob({ ...base, now: start });
+    expect(mineOut()).toHaveLength(0);
+    const queued = await db
+      .select()
+      .from(alertsSent)
+      .where(and(eq(alertsSent.userId, userId), inArray(alertsSent.issueId, [issueA, issueB])));
+    expect(queued).toHaveLength(2);
+    expect(queued.every((r) => r.status === "queued")).toBe(true);
+
+    // The next hourly slot is at most 60 minutes away, so 61 minutes later it is always due.
+    const later = new Date(start.getTime() + 61 * 60_000);
+    await runMatchJob({ ...base, now: later });
+    const sentToUser = mineOut();
+    expect(sentToUser).toHaveLength(1);
+    expect(sentToUser[0].text).toContain(`Issue 41 ${tag}`);
+    expect(sentToUser[0].text).toContain(`Issue 42 ${tag}`);
+    const after = await db
+      .select()
+      .from(alertsSent)
+      .where(and(eq(alertsSent.userId, userId), inArray(alertsSent.issueId, [issueA, issueB])));
+    expect(after.every((r) => r.status === "sent")).toBe(true);
+
+    await runMatchJob({ ...base, now: new Date(later.getTime() + 60 * 60_000) });
+    expect(mineOut()).toHaveLength(1);
   });
 });
