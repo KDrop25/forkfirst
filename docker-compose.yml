@@ -49,6 +49,38 @@ services:
       valkey:
         condition: service_healthy
 
+  # Web app. Opt-in with `docker compose --profile web up -d --build web`, so the local stack above does not build it.
+  # Points at the database and Valkey given in the environment (for example the host's .env). Nothing secret lives in
+  # this file: every value comes from .env or the shell. Bound to loopback; Caddy on the host terminates TLS.
+  web:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    # Key-only entries pass DATABASE_URL and VALKEY_URL from the shell when set. Otherwise the value from .env is used.
+    # No default here, so the local stack above still starts without them.
+    environment:
+      - DATABASE_URL
+      - VALKEY_URL
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/apps/web/.next/cache
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
 volumes:
   postgres-data:
   valkey-data:

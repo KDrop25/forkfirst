@@ -1,0 +1,47 @@
+# ForkFirst web app. Import from the host's main Caddyfile:  import /etc/caddy/forkfirst.snippet
+# Set the domain in the environment of the Caddy service (systemd unit or compose), never in this file:
+#   FORKFIRST_DOMAIN=forkfirst.vyskatech.com
+# Upstream is the loopback port that docker-compose publishes for the web service (WEB_PORT, default 3000).
+# Caddy obtains the certificate itself. If Cloudflare proxies the record (orange cloud), set SSL/TLS to Full (strict).
+
+{$FORKFIRST_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+		-X-Powered-By
+	}
+
+	# The MCP endpoint streams (Streamable HTTP). Do not buffer it, and pass the Authorization header through unchanged.
+	handle /mcp* {
+		reverse_proxy 127.0.0.1:{$WEB_PORT:3000} {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:{$WEB_PORT:3000}
+	}
+
+	log {
+		output stdout
+		# Do not write the query string or cookies to the access log: sign-in links and OAuth codes travel there.
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>uri query {
+					replace code REDACTED
+					replace token REDACTED
+				}
+			}
+		}
+	}
+}

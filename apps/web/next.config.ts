@@ -1,7 +1,12 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Self-contained server for the Docker image (apps/web/Dockerfile). Dependencies are traced from the repo root
+  // because this is a pnpm workspace; `next build` runs with apps/web as the working directory.
+  output: "standalone",
+  outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
   // Workspace packages load their own files by import.meta.url (migrations), so they must not be bundled.
   serverExternalPackages: [
     "@forkfirst/db",
