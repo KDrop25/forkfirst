@@ -14,7 +14,7 @@ export function githubEnabled(): boolean {
 }
 
 export function sourceRepoUrl(): string {
-  return process.env.SOURCE_REPO_URL ?? "https://github.com/vyska-technologies/forkfirst";
+  return process.env.SOURCE_REPO_URL ?? "https://github.com/KDrop25/forkfirst";
 }
 
 export function licenceUrl(): string {
