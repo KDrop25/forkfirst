@@ -1,8 +1,8 @@
 # ForkFirst
 
-ForkFirst finds open GitHub issues that people can contribute to, and will alert signed-up users within minutes. It is a free public service by Vyska Technologies. The code is open source under the MIT licence (see [LICENSE](LICENSE)).
+ForkFirst finds open GitHub issues that people can contribute to. Signed-in users can save a filter and get alerts for new matching issues by email, Telegram or browser push, instantly or as a digest. The worker searches GitHub every 60 seconds and matches new issues against saved filters. On the hosted site, forkfirst.vyskatech.com, sign-in currently works through GitHub only: email sign-in, email alerts and Telegram alerts are not switched on yet. It is a free public service by Vyska Technologies. The code is open source under the MIT licence (see [LICENSE](LICENSE)).
 
-This repository contains the backend, the web app and the alert pipeline. Matching (Phase 3) adds weekly label discovery, repo quality, difficulty v2 and similar issues. Skill profiles and the maintainer app come in later phases.
+This repository contains the web app, the worker, the alert pipeline, skill profiles, the read-only maintainer GitHub App and a remote MCP server. Each alert channel needs its own credentials (see [Live sends](#live-sends-what-to-set-and-how-to-check)); a channel without them shows "Not set up" and sends nothing.
 
 ## What the worker does
 
@@ -57,7 +57,7 @@ Every variable is listed in [.env.example](.env.example).
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `PUBLIC_DOMAIN` | no (Phase 2) | Domain the web app runs on. Read from env, never hard-coded. |
+| `PUBLIC_DOMAIN` | no | Domain the web app runs on. Read from env, never hard-coded. |
 | `POSTGRES_USER` | compose only | Postgres user. Default `forkfirst`. |
 | `POSTGRES_PASSWORD` | compose only | Postgres password. Compose refuses to start without it. |
 | `POSTGRES_DB` | compose only | Postgres database name. Default `forkfirst`. |
