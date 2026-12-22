@@ -7,7 +7,9 @@ import {
   createDb,
   type Db,
   issues,
+  matchState,
   repos,
+  runMigrations,
   savedFilters,
   users,
 } from "@forkfirst/db";
@@ -17,7 +19,7 @@ import { ALERT_CAP_DEFAULT } from "./cap.js";
 import { runMatchJob } from "./run.js";
 import { createFakeTransports } from "./transports/fake.js";
 
-// Runs only when DATABASE_URL points at a migrated database (for example the e2e database).
+// Runs only when DATABASE_URL points at a disposable Postgres. It applies the migrations itself.
 const DATABASE_URL = process.env.DATABASE_URL;
 
 describe.skipIf(!DATABASE_URL)("runMatchJob against Postgres", () => {
@@ -31,10 +33,13 @@ describe.skipIf(!DATABASE_URL)("runMatchJob against Postgres", () => {
   const repoIds: number[] = [];
   const issueIds: number[] = [];
 
-  beforeAll(() => {
+  beforeAll(async () => {
     const created = createDb(DATABASE_URL as string);
     db = created.db;
     pool = created.pool;
+    await runMigrations(db);
+    // The digest case runs the matcher 61 minutes ahead; a leftover watermark would hide new issues on the next run.
+    await db.delete(matchState);
     dir = mkdtempSync(path.join(tmpdir(), "ff-match-"));
     outbox = path.join(dir, "outbox.jsonl");
   });
@@ -167,6 +172,8 @@ describe.skipIf(!DATABASE_URL)("runMatchJob against Postgres", () => {
       channels: ["email"],
       timezone: "UTC",
     });
+    // As above: the matcher only takes issues created after the filter.
+    await new Promise((r) => setTimeout(r, 20));
     const issueA = await makeIssue(41);
     const issueB = await makeIssue(42);
     const transports = createFakeTransports({ outboxFile: outbox });
